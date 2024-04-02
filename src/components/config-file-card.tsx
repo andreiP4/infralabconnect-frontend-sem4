@@ -6,8 +6,12 @@ export default function ConfigFileCard() {
 
   useEffect(() => {
     const fetchServerCertificates = async () => {
-      const fileUrl = await getFile("max.cornelissen@student.fontys.nl");
-      if (fileUrl) setFileUrl(fileUrl);
+      try {
+        const fileUrl = await getFile("max.cornelissen@student.fontys.nl"); // hardcoded email
+        if (fileUrl) setFileUrl(fileUrl);
+      } catch (error) {
+        console.error(error);
+      }
     };
 
     fetchServerCertificates();

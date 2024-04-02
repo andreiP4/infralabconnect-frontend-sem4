@@ -28,18 +28,15 @@ export async function getCertificateAuthorities() {
 }
 
 export async function getFile(email: string) {
-  try {
-    const response = await axios.post(
-      `${API_URL}get_file`,
-      { email },
-      { responseType: "blob" },
-    );
-    const blob = new Blob([response.data], {
-      type: response.headers["content-type"],
-    });
-    const url = window.URL.createObjectURL(blob);
-    return url;
-  } catch (error) {
-    console.error("Error downloading file:", error);
-  }
+  const response = await axios.post(
+    `${API_URL}get_file`,
+    { email },
+    { responseType: "blob" },
+  );
+
+  const blob = new Blob([response.data], {
+    type: response.headers["content-type"],
+  });
+
+  return window.URL.createObjectURL(blob);
 }
