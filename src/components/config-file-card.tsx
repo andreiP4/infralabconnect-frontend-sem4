@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { getFile } from "../services/user-service";
+import FilePreviewModal from "./preview-file-modal";
 
 export default function ConfigFileCard() {
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
+  const [fileContent, setFileContent] = useState<string | undefined>(undefined);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const fetchServerCertificates = async () => {
@@ -17,37 +20,59 @@ export default function ConfigFileCard() {
     fetchServerCertificates();
   }, []);
 
+  const handleShowModal = async (event: React.MouseEvent) => {
+    event.preventDefault();
+    if (fileUrl) {
+      try {
+        const response = await fetch(fileUrl);
+        const text = await response.text();
+        setFileContent(text);
+        setShowModal(true);
+      } catch (error) {
+        console.error("Error fetching file content:", error);
+      }
+    }
+  };
+
   return (
-    <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5">
-      <div className="md:flex md:flex-col">
-        <div className="md:flex-shrink-0 pb-6">
-          <img
-            className="h-6 object-cover justify-end"
-            src="../src/assets/openvpn-logo.png"
-            alt="OpenVPN Config"
-          />
-        </div>
-        <div>
-          <p className="text-gray-500 pb-4">
-            Download your .ovpn configuration file.
-          </p>
-          {fileUrl && (
+    <>
+      <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border">
+        <div className="md:flex md:flex-col">
+          <div className="md:flex-shrink-0 pb-5">
+            <img
+              className="h-6 object-cover justify-end"
+              src="../src/assets/openvpn-logo.png"
+              alt="OpenVPN Config"
+            />
+          </div>
+          <div>
+            <p className="text-gray-500 pb-4">
+              Download your .ovpn configuration file.
+            </p>
+            {fileUrl && (
+              <a
+                href={fileUrl}
+                download="openvpn_config.ovpn"
+                className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md mr-2 hover:cursor-pointer"
+              >
+                Download
+              </a>
+            )}
             <a
-              href={fileUrl}
-              download="openvpn_config.ovpn"
-              className="text-white bg-cyan-700 hover:bg-cyan-800 px-3 py-2 rounded-md mr-2 hover:cursor-pointer"
+              href="#"
+              onClick={handleShowModal}
+              className="text-primary-purple border border-primary-purple hover:bg-primary-purple/5 hover:cursor-pointer px-3 py-2 rounded-md"
             >
-              Download
+              Preview
             </a>
-          )}
-          <a
-            download
-            className="text-cyan-700 border border-cyan-700 hover:bg-cyan-700/10 hover:cursor-pointer px-3 py-2 rounded-md"
-          >
-            Preview
-          </a>
+          </div>
         </div>
       </div>
-    </div>
+      <FilePreviewModal
+        fileContent={fileContent}
+        showModal={showModal}
+        onClose={() => setShowModal(false)}
+      />
+    </>
   );
 }
