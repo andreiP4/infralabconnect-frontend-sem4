@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/";
+const API_URL = "http://localhost:8080/user";
+const API_URL1 = "http://localhost:8080/teacher";
 
 export async function getUsers() {
   const response = await axios.get(`${API_URL}users`);
@@ -29,7 +30,7 @@ export async function getCertificateAuthorities() {
 
 export async function getFile(email: string) {
   const response = await axios.post(
-    `${API_URL}get_file`,
+    `${API_URL1}get_file`,
     { email },
     { responseType: "blob" },
   );
