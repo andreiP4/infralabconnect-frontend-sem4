@@ -5,12 +5,14 @@ import CertificatePage from "./pages/certificate-page";
 import ServerCertificatesPage from "./pages/server-certificates-page";
 import ConfigPage from "./pages/config-page";
 import CertificateAuthorityPage from "./pages/certificate-authority-page";
+import ConfigFileCard from "./components/config-file-card";
 
 export default function App() {
   return (
     <Router>
       <Navbar />
       <Routes>
+        <Route path="/" element={<ConfigFileCard />}></Route>
         <Route path="/users" element={<UserPage />}></Route>
         <Route path="/certificates" element={<CertificatePage />}></Route>
         <Route
