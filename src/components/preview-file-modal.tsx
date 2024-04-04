@@ -63,7 +63,7 @@ export default function FilePreviewModal({ fileContent, showModal, onClose }) {
                   openvpn_config.ovpn
                 </h3>
                 <div className="mt-2 whitespace-pre-wrap">
-                  <p className="text-xs text-gray-500">{fileContent}</p>
+                  <p className="text-xs text-gray-900">{fileContent}</p>
                 </div>
               </div>
             </div>
