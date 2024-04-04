@@ -37,30 +37,36 @@ export default function FilePreviewModal({ fileContent, showModal, onClose }) {
         <div className="fixed inset-0 transition-opacity" aria-hidden="true">
           <div className="absolute inset-0 bg-gray-500 opacity-75"></div>
         </div>
-        <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+        <div className="my-6 inline-block align-bottom rounded-lg text-left overflow-hidden shadow-xl transform transition-all">
           <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <button
+              type="button"
+              className="w-7 h-7 rounded-md absolute top-0 right-0 mt-6 mr-6 bg-gray-400 font-medium text-white hover:bg-primary-purple-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-purple-dark flex justify-center items-center"
+              onClick={onClose}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                fill="currentColor"
+                viewBox="0 0 16 16"
+              >
+                <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708" />
+              </svg>
+            </button>
             <div className="sm:flex sm:items-start">
-              <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+              <div className="text-left">
                 <h3
                   className="text-lg leading-6 font-medium text-gray-900"
                   id="modal-title"
                 >
-                  File Preview
+                  openvpn_config.ovpn
                 </h3>
                 <div className="mt-2 whitespace-pre-wrap">
                   <p className="text-xs text-gray-500">{fileContent}</p>
                 </div>
               </div>
             </div>
-          </div>
-          <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-            <button
-              type="button"
-              className="mt-3 w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-purple font-medium text-white hover:bg-primary-purple-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-purple-dark sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-              onClick={onClose}
-            >
-              Close
-            </button>
           </div>
         </div>
       </div>
