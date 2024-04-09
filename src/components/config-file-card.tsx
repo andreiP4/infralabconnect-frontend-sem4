@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getFile } from "../services/user-service";
 import FilePreviewModal from "./preview-file-modal";
+import openvpnLogo from "../src/assets/openvpn-logo.png";
 
 export default function ConfigFileCard() {
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
@@ -41,7 +42,7 @@ export default function ConfigFileCard() {
           <div className="md:flex-shrink-0 pb-5">
             <img
               className="h-6 object-cover justify-end"
-              src="../src/assets/openvpn-logo.png"
+              src={openvpnLogo}
               alt="OpenVPN Config"
             />
           </div>
