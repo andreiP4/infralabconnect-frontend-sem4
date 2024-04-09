@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getFile } from "../services/user-service";
 import FilePreviewModal from "./preview-file-modal";
-import openvpnLogo from "../assets/openvpn-logo.svg";
+import openvpnLogo from "../assets/openvpn-logo.png";
 
 export default function ConfigFileCard() {
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
