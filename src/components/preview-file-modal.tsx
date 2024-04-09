@@ -5,7 +5,7 @@ export default function FilePreviewModal({
   showModal,
   onClose,
 }: {
-  fileContent: string;
+  fileContent: string | undefined;
   showModal: boolean;
   onClose: () => void;
 }) {
