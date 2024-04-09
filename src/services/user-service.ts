@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/user/";
-const API_URL1 = "http://localhost:8080/teacher/";
+const API_URL = "/api/user/";
+const API_URL1 = "/api/teacher/";
 
 export async function getUsers() {
   const response = await axios.get(`${API_URL1}users`);
