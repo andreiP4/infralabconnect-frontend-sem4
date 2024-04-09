@@ -1,19 +1,27 @@
 import { useEffect, useRef } from "react";
 
-export default function FilePreviewModal({ fileContent, showModal, onClose }) {
-  const modalRef = useRef(null);
+export default function FilePreviewModal({
+  fileContent,
+  showModal,
+  onClose,
+}: {
+  fileContent: string;
+  showModal: boolean;
+  onClose: () => void;
+}) {
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleEsc = (event) => {
+    const handleEsc = (event: KeyboardEvent) => {
       if (event.key === "Escape" && showModal) {
         onClose();
       }
     };
 
-    const handleClickOutside = (event) => {
+    const handleClickOutside = (event: MouseEvent) => {
       if (
         modalRef.current &&
-        !modalRef.current.contains(event.target) &&
+        !modalRef.current.contains(event.target as Node) &&
         showModal
       ) {
         onClose();
