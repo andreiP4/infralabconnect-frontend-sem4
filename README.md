@@ -7,13 +7,20 @@ InfralabConnect is an IAM solution for students to obtain credentials for OpenVP
 - Node.js
 - npm
 
-## Step 1: Install Dependencies
+## Step 1: Install dependencies
 
 ```bash
 npm install
 ```
 
-## Step 2: Run the application
+## Step 2: Add dotenv environment variables file
+
+```bash
+.env.development
+.env.production
+```
+
+## Step 3: Run the application
 
 ```bash
 npm run dev

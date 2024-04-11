@@ -1,36 +1,35 @@
 import axios from "axios";
 
-const API_URL = "/api/user/";
-const API_URL1 = "/api/teacher/";
+const API_URL = import.meta.env.VITE_API_URL;
 
 export async function getUsers() {
-  const response = await axios.get(`${API_URL1}users`);
+  const response = await axios.get(`${API_URL}teacher/users`);
   return response.data;
 }
 
 export async function getCertificates() {
-  const response = await axios.get(`${API_URL1}certificates`);
+  const response = await axios.get(`${API_URL}teacher/certificates`);
   return response.data;
 }
 
 export async function getServerCertificates() {
-  const response = await axios.get(`${API_URL1}server_certs`);
+  const response = await axios.get(`${API_URL}teacher/server_certs`);
   return response.data;
 }
 
 export async function getConfigs() {
-  const response = await axios.get(`${API_URL1}openvpn_config`);
+  const response = await axios.get(`${API_URL}teacher/openvpn_config`);
   return response.data;
 }
 
 export async function getCertificateAuthorities() {
-  const response = await axios.get(`${API_URL1}ca`);
+  const response = await axios.get(`${API_URL}teacher/ca`);
   return response.data;
 }
 
 export async function getFile(email: string) {
   const response = await axios.post(
-    `${API_URL}get_file`,
+    `${API_URL}user/get_file`,
     { email },
     { responseType: "blob" },
   );
