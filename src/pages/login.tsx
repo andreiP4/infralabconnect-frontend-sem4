@@ -49,8 +49,7 @@ const Login = () => {
   return (
     <>
       {user && (
-        <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border">
-          <h2 className="text-lg font-bold mb-2">Token info:</h2>
+        <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border flex flex-col gap-2">
           <p>Name: {user.displayName}</p>
           <p>Email: {user.mail}</p>
           <p>Title: {user.title}</p>
@@ -59,8 +58,7 @@ const Login = () => {
       )}
       {response && (
         <>
-          <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border">
-            <h2 className="text-lg font-bold mb-2">Token info:</h2>
+          <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border flex flex-col gap-2">
             <p>Access token: {response.access_token}</p>
             <p>Token type: {response.token_type}</p>
             <p>Expires in: {response.expires_in}</p>
