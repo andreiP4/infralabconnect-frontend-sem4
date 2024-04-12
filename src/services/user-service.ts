@@ -40,3 +40,14 @@ export async function getFile(email: string) {
 
   return window.URL.createObjectURL(blob);
 }
+
+export async function getFontysUser() {
+  const response = await axios.get("https://api.fhict.nl/people/me", {
+    headers: {
+      Accept: "application/json",
+      Authorization: sessionStorage.getItem("access_token"),
+    },
+  });
+
+  return response.data;
+}

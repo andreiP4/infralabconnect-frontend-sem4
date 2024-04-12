@@ -1,4 +1,5 @@
 import axios from "axios";
+import { TokenResponse } from "../types/token-response";
 
 const API_URL = import.meta.env.VITE_API_URL;
 const CLIENT_ID = import.meta.env.VITE_CLIENT_ID;
@@ -9,12 +10,20 @@ const REDIRECT_URI = import.meta.env.VITE_REDIRECT_URI;
 // to exchange the code for a token
 // and returns the token to the frontend
 
-export async function exchangeCodeForToken(code: string) {
-  const response = await axios.get(`${API_URL}auth/exchange`, {
+export async function exchangeCodeForToken(
+  code: string,
+): Promise<TokenResponse> {
+  const response = await axios.get<TokenResponse>(`${API_URL}auth/exchange`, {
     params: {
       code: code,
     },
   });
+
+  // store in session storage for now
+  sessionStorage.setItem("access_token", response.data.access_token);
+  sessionStorage.setItem("expires_in", response.data.expires_in.toString());
+  sessionStorage.setItem("refresh_token", response.data.refresh_token);
+
   return response.data;
 }
 
