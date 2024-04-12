@@ -22,7 +22,7 @@ export async function exchangeCodeForToken(
   // store in session storage for now
   sessionStorage.setItem("access_token", response.data.access_token);
   sessionStorage.setItem("expires_in", response.data.expires_in.toString());
-  sessionStorage.setItem("refresh_token", response.data.refresh_token);
+  sessionStorage.setItem("id_token", response.data.id_token);
 
   return response.data;
 }
@@ -33,7 +33,10 @@ export function redirectToLogin() {
   );
   authorizationUrl.searchParams.append("client_id", CLIENT_ID);
   authorizationUrl.searchParams.append("redirect_uri", REDIRECT_URI);
-  authorizationUrl.searchParams.append("scope", "fhict fhict_personal openid"); // more can be added
+  authorizationUrl.searchParams.append(
+    "scope",
+    "fhict fhict_personal openid fhict_private profile email roles",
+  );
   authorizationUrl.searchParams.append("response_type", "code");
   window.location.href = authorizationUrl.toString();
 }

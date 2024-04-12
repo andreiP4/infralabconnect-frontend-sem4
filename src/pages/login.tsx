@@ -64,7 +64,7 @@ const Login = () => {
             <p>Access token: {response.access_token}</p>
             <p>Token type: {response.token_type}</p>
             <p>Expires in: {response.expires_in}</p>
-            <p>Refresh token: {response.refresh_token}</p>
+            <p>ID token (refresh token?): {response.id_token}</p>
           </div>
           <ConfigFileCard />
         </>
