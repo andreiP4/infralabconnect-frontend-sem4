@@ -195,85 +195,85 @@ export default function TeacherTable({
                   switch(cell.column.columnDef.header) {
                     case 'Email':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[18rem] hover:text-wrap'>
                           {row.original.email}
                         </td>
                       );
                     case 'VPN ID':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.vpnid}
                         </td>
                       );
                     case 'Certificate Authority':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.certificateAuthority}
                         </td>
                       );
                     case 'Certificate':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.certificate}
                         </td>
                       );
                     case 'Description':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[9rem] hover:text-wrap'>
                           {row.original.description}
                         </td>
                       );
                     case 'Data Ciphers':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.dataCiphers}
                         </td>
                       );
                     case 'TLS':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.tlsStaticKey}
                         </td>
                       );
                     case 'Data Ciphers Fallback':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.dataCiphersFallback}
                         </td>
                       );
                     case 'Digest':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.digest}
                         </td>
                       );
                     case 'Dev Mode':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.devMode}
                         </td>
                       );
                     case 'Protocol':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.protocol}
                         </td>
                       );
                     case 'Local Port':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.localPort}
                         </td>
                       );
                     case 'Type':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.type}
                         </td>
                       );
                     case 'Private Key':
                       return (
-                        <td key={cell.id} className='text-black'>
+                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
                           {row.original.privateKey}
                         </td>
                       );
