@@ -1,4 +1,5 @@
 import axios from "axios";
+import { TableRow } from "../types/table-row";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -24,6 +25,11 @@ export async function getConfigs() {
 
 export async function getCertificateAuthorities() {
   const response = await axios.get(`${API_URL}teacher/ca`);
+  return response.data;
+}
+
+export async function getAll() : Promise<TableRow[]> {
+  const response = await axios.get<TableRow[]>(`${API_URL}teacher/main`);
   return response.data;
 }
 

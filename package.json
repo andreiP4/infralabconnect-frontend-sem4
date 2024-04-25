@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tanstack/react-table": "^8.16.0",
     "@types/node": "^20.12.7",
     "@types/react-router-dom": "^5.3.3",
     "axios": "^1.6.8",

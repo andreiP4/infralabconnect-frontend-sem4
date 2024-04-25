@@ -16,6 +16,14 @@ export default function Navbar() {
             </div>
             <div className="hidden sm:block md:ml-10">
               <div className="flex space-x-4">
+              <NavLink
+                  to="/teacher"
+                  className={({ isActive }) =>
+                    `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
+                  }
+                >
+                  Teacher View
+                </NavLink>
                 <NavLink
                   to="/users"
                   className={({ isActive }) =>
