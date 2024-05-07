@@ -27,7 +27,7 @@ export default function Table({
               {columns.map((column) => (
                 <td
                   key={column.id}
-                  className="px-4 py-2 whitespace-nowrap border truncate max-w-[6rem]"
+                  className="px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap"
                 >
                   {row[column.id]}
                 </td>
