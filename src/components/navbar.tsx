@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import RunScriptsButton from "./run-scripts-button";
 
 export default function Navbar() {
   return (
@@ -56,6 +57,7 @@ export default function Navbar() {
                 >
                   Certificate Authorities
                 </NavLink>
+                <RunScriptsButton />
               </div>
             </div>
           </div>
