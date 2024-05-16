@@ -6,12 +6,13 @@ import {
 } from "../services/auth-service";
 import ConfigFileCard from "../components/config-file-card";
 import { TokenResponse } from "../types/token-response";
+import { AxiosError } from "axios";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
   const [user, setUser] = useState<any | null>(null); // TODO: replace with proper user type
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<Error | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -36,9 +37,14 @@ const Login = () => {
             setUser(response);
           } catch (error) {
             if (error instanceof Error) {
-              setError(error);
+              const axiosError = error as AxiosError;
+              if (axiosError.response && axiosError.response.status === 404) {
+                setError("User not found.");
+              } else {
+                setError("Error");
+              }
             } else {
-              setError(new Error("An unknown error occurred"));
+              setError("Error");
             }
           }
         } catch (error) {
@@ -55,8 +61,24 @@ const Login = () => {
     return <p>Loading...</p>;
   }
 
-  if (error) {
-    return <p>{error.message}</p>;
+  if (error === "User not found.") {
+    return (
+      <div className="flex flex-col items-center mt-20">
+        <p className="mb-2">403 Forbidden</p>
+        <p className="text-2xl">You do not have access to InfralabConnect.</p>
+        <p className="text-gray-700">
+          If you think this might be an error, please reach out to a system
+          administrator.
+        </p>
+      </div>
+    );
+  } else if (error === "Error") {
+    return (
+      <div className="flex flex-col items-center mt-20">
+        <p className="mb-2">Error</p>
+        <p className="text-2xl">Something went wrong.</p>
+      </div>
+    );
   }
 
   return (
