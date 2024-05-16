@@ -56,6 +56,17 @@ const Login = () => {
     fetchToken();
   }, []);
 
+  const handleLogout = async () => {
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("expires_in");
+    sessionStorage.removeItem("id_token");
+    // Send a request to your server to clear the connect.sid cookie
+    await fetch("/clear-cookie", { method: "POST" });
+
+    // Clear the URL parameters
+    window.history.replaceState({}, document.title, "/");
+  };
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -78,7 +89,7 @@ const Login = () => {
         <Link
           to="/"
           className="text-primary-purple-dark underline mt-4 hover:text-primary-purple"
-          onClick={() => window.history.replaceState({}, document.title, "/")}
+          onClick={handleLogout}
         >
           Try logging in again
         </Link>
