@@ -8,14 +8,12 @@ import ConfigFileCard from "../components/config-file-card";
 import { TokenResponse } from "../types/token-response";
 import { AxiosError } from "axios";
 import { LoaderCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
   const [user, setUser] = useState<any | null>(null); // TODO: replace with proper user type
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -61,9 +59,11 @@ const Login = () => {
     sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("expires_in");
     sessionStorage.removeItem("id_token");
+    // Send a request to your server to clear the connect.sid cookie
+    await fetch("/clear-cookie", { method: "POST" });
+
     // Clear the URL parameters
     window.history.replaceState({}, document.title, "/");
-    navigate("/", { replace: true });
   };
 
   if (isLoading) {
