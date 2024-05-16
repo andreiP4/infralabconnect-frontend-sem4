@@ -12,6 +12,7 @@ import {
  RowData,
 } from '@tanstack/react-table';
 import { TableRow } from '../types/table-row';
+import { updateUser, getAll } from '../services/user-service';
 
 declare module '@tanstack/react-table' {
  interface TableMeta<TData extends RowData> {
@@ -126,6 +127,9 @@ export default function TeacherTable({
 
  const [data, setData] = useState<TableRow[]>([]);
  const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper();
+ const [updatedRows, setUpdatedRows] = useState<{row: number, updating: boolean}>({row: 0, updating: false});
+ const [newEmail, setNewEmail] = useState("");
+ const [newVpnId, setNewVpnId] = useState("");
 
  useEffect(() => {
     setData(tableData);
@@ -155,7 +159,7 @@ export default function TeacherTable({
         );
       },
     },
-    debugTable: true,
+    debugTable: false,
  });
 
   return (
@@ -196,13 +200,37 @@ export default function TeacherTable({
                     case 'Email':
                       return (
                         <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[18rem] hover:text-wrap'>
-                          {row.original.email}
+                          {
+                            updatedRows.row === Number(row.id) && updatedRows.updating ? 
+                            (<>
+                              <input 
+                                type='text'
+                                value={newEmail}
+                                placeholder={row.original.email}
+                                className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+                                onChange={e => setNewEmail(e.target.value)}
+                                >
+                              </input>
+                            </>) : (<>{row.original.email}</>)
+                          }
                         </td>
                       );
                     case 'VPN ID':
                       return (
                         <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.vpnid}
+                          {
+                            updatedRows.row === Number(row.id) && updatedRows.updating ? 
+                            (<>
+                              <input 
+                                type='text'
+                                value={newVpnId}
+                                placeholder={row.original.vpnid}
+                                className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+                                onChange={e => setNewVpnId(e.target.value)}
+                                >
+                              </input>
+                            </>) : (<>{row.original.vpnid}</>)
+                          }
                         </td>
                       );
                     case 'Certificate Authority':
@@ -279,6 +307,48 @@ export default function TeacherTable({
                       );
                   }
                 })}
+                <td>
+                  <button 
+                    className='bg-primary-purple text-white rounded-md px-4 py-2 ml-1'
+                    onClick={async () => 
+                    {
+                      if (updatedRows.row === Number(row.id) && updatedRows.updating === true) {
+                        var response;
+                        if (newEmail.length > 0 && newVpnId.length > 0) {
+                          response = await updateUser(newEmail, newVpnId, row.original.email, row.original.vpnid)
+                        }
+                        else if (newEmail.length === 0) {
+                          response = await updateUser(row.original.email, newVpnId, row.original.email, row.original.vpnid)
+                        }
+                        else {
+                          response = await updateUser(newEmail, row.original.vpnid, row.original.email, row.original.vpnid)
+                        }
+                        if (response.status === 200) {
+                          const res = await getAll();
+                          setData(res);
+                        }
+                        setUpdatedRows({row: Number(row.id), updating: false})
+                        setNewEmail("");
+                        setNewVpnId("");
+                      }
+                      else {
+                        setUpdatedRows({row: Number(row.id), updating: true})
+                        setNewEmail("");
+                        setNewVpnId("");
+                      }
+                    }}
+                  >{updatedRows.row === Number(row.id) && updatedRows.updating ? "Save" : "Edit"}</button>
+                  {updatedRows.row === Number(row.id) && updatedRows.updating ? (<>
+                  <button
+                  className=' bg-red-900 text-white rounded-md px-4 py-2 ml-1'
+                  onClick={() => {
+                    setUpdatedRows({row: 0, updating: false})
+                    setNewEmail("");
+                    setNewVpnId("");
+                  }}
+                  >Cancel</button>
+                  </>) : (<></>)}
+                </td>
               </tr>
             )
           })}
@@ -325,6 +395,8 @@ export default function TeacherTable({
           | Go to page:
           <input
             type="number"
+            min={1}
+            max={table.getPageCount()}
             defaultValue={table.getState().pagination.pageIndex + 1}
             onChange={e => {
               const page = e.target.value ? Number(e.target.value) - 1 : 0
@@ -346,7 +418,7 @@ export default function TeacherTable({
           ))}
         </select>
       </div>
-      <div>{table.getRowModel().rows.length} Rows</div>
+      {/* <div>{table.getRowModel().rows.length} Rows</div> */}
       {/* <div>
         <button onClick={() => rerender()}>Force Rerender</button>
       </div> */}
