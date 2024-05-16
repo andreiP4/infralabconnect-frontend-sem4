@@ -7,6 +7,7 @@ import {
 import ConfigFileCard from "../components/config-file-card";
 import { TokenResponse } from "../types/token-response";
 import { AxiosError } from "axios";
+import { LoaderCircle } from "lucide-react";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
@@ -58,7 +59,11 @@ const Login = () => {
   }, []);
 
   if (isLoading) {
-    return <p>Loading...</p>;
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <LoaderCircle className="animate-spin rounded-full h-32 w-32 text-primary-purple" />
+      </div>
+    );
   }
 
   if (error === "User not found.") {
