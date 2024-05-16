@@ -57,3 +57,9 @@ export async function getFontysUser() {
 
   return response.data;
 }
+
+export async function updateUser(email:string, vpnId: string, oldEmail: string, oldVpnId: string) {
+  const response = await axios.put(`${API_URL}teacher/users`, 
+  { vpnid: vpnId, email:email, oldEmail: oldEmail, oldVpnId: oldVpnId })
+  return response;
+}
