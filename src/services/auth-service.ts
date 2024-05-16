@@ -37,3 +37,13 @@ export function redirectToLogin() {
   authorizationUrl.searchParams.append("response_type", "code");
   window.location.href = authorizationUrl.toString();
 }
+
+export async function authorize() {
+  const response = await axios.get(`${API_URL}auth/authorize`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${sessionStorage.getItem("access_token")}`,
+    },
+  });
+  return response.data;
+}
