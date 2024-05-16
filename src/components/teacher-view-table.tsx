@@ -1,28 +1,28 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, ChangeEvent } from 'react';
 // import { useReducer } from 'react';
 import {
- Column,
- Table,
- ColumnDef,
- useReactTable,
- getCoreRowModel,
- getFilteredRowModel,
- getPaginationRowModel,
- flexRender,
- RowData,
+  Column,
+  Table,
+  ColumnDef,
+  useReactTable,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  flexRender,
+  RowData,
 } from '@tanstack/react-table';
 import { TableRow } from '../types/table-row';
-import { updateUser, getAll } from '../services/user-service';
+import { updateUser, getAll, exportCSV, importCSV } from '../services/user-service';
 
 declare module '@tanstack/react-table' {
- interface TableMeta<TData extends RowData> {
+  interface TableMeta<TData extends RowData> {
     updateData: (rowIndex: number, columnId: string, value: unknown) => void;
- }
+  }
 }
 
 const defaultColumn: Partial<ColumnDef<TableRow>> = {
- cell: ({ getValue, row: { index }, column: { id }, table }) => {
-    const initialValue = getValue() as string; 
+  cell: ({ getValue, row: { index }, column: { id }, table }) => {
+    const initialValue = getValue() as string;
     const [value, setValue] = useState(initialValue);
     const onBlur = () => {
       table.options.meta?.updateData(index, id, value);
@@ -38,32 +38,32 @@ const defaultColumn: Partial<ColumnDef<TableRow>> = {
         onBlur={onBlur}
       />
     );
- },
+  },
 };
 
 function useSkipper() {
- const shouldSkipRef = useRef(true);
- const shouldSkip = shouldSkipRef.current;
+  const shouldSkipRef = useRef(true);
+  const shouldSkip = shouldSkipRef.current;
 
- const skip = useCallback(() => {
+  const skip = useCallback(() => {
     shouldSkipRef.current = false;
- }, []);
+  }, []);
 
- useEffect(() => {
+  useEffect(() => {
     shouldSkipRef.current = true;
- });
+  });
 
- return [shouldSkip, skip] as const;
+  return [shouldSkip, skip] as const;
 }
 
 export default function TeacherTable({
-    tableData,
-  }: {
-    tableData: TableRow[];
-  }) {
-//  const rerender = useReducer(() => ({}), {})[1];
+  tableData,
+}: {
+  tableData: TableRow[];
+}) {
+  //  const rerender = useReducer(() => ({}), {})[1];
 
- const columns = useMemo<ColumnDef<TableRow>[]>(
+  const columns = useMemo<ColumnDef<TableRow>[]>(
     () => [
       {
         header: 'Email',
@@ -123,19 +123,51 @@ export default function TeacherTable({
       },
     ],
     []
- );
+  );
 
- const [data, setData] = useState<TableRow[]>([]);
- const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper();
- const [updatedRows, setUpdatedRows] = useState<{row: number, updating: boolean}>({row: 0, updating: false});
- const [newEmail, setNewEmail] = useState("");
- const [newVpnId, setNewVpnId] = useState("");
+  const [data, setData] = useState<TableRow[]>([]);
+  const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper();
+  const [updatedRows, setUpdatedRows] = useState<{ row: number, updating: boolean }>({ row: 0, updating: false });
+  const [newEmail, setNewEmail] = useState("");
+  const [newVpnId, setNewVpnId] = useState("");
+  const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
+  const [showButtons, setShowButtons] = useState(false);
+  const [updateExisting, setUpdateExisting] = useState(true);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const handleFileClick = (update: boolean) => {
+    setUpdateExisting(update);
+    if (fileRef.current) {
+      fileRef.current.click();
+    }
+  }
+  const fileInput = async (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files !== null) {
+      const response = await importCSV(event.target.files[0], updateExisting);
+      if (response.status === 200) {
+        await getAll().then(
+          res => setData(res)
+        );
+        setUpdateExisting(true);
+        alert("Success updating table!");
+      }
+    }
+  }
 
- useEffect(() => {
+  useEffect(() => {
     setData(tableData);
- }, [tableData])
+    const getCSV = async () => {
+      try {
+        const fileUrl = await exportCSV();
+        if (fileUrl) setFileUrl(fileUrl);
+      } catch (error) {
+        console.error(error);
+      }
+    };
 
- const table = useReactTable({
+    getCSV();
+  }, [tableData])
+
+  const table = useReactTable({
     data,
     columns,
     defaultColumn,
@@ -160,268 +192,315 @@ export default function TeacherTable({
       },
     },
     debugTable: false,
- });
+  });
 
   return (
-    <div className="p-2">
-      <div className="h-2" />
-      <table>
-        <thead>
-          {table.getHeaderGroups().map(headerGroup => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map(header => {
-                return (
-                  <th key={header.id} colSpan={header.colSpan}>
-                    {header.isPlaceholder ? null : (
-                      <div>
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                        {header.column.getCanFilter() ? (
-                          <div>
-                            <Filter column={header.column} table={table} />
-                          </div>
-                        ) : null}
-                      </div>
-                    )}
-                  </th>
-                )
-              })}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map(row => {
-            return (
-              <tr key={row.id}>
-                {row.getVisibleCells().map(cell => {
-                  switch(cell.column.columnDef.header) {
-                    case 'Email':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[18rem] hover:text-wrap'>
-                          {
-                            updatedRows.row === Number(row.id) && updatedRows.updating ? 
-                            (<>
-                              <input 
-                                type='text'
-                                value={newEmail}
-                                placeholder={row.original.email}
-                                className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
-                                onChange={e => setNewEmail(e.target.value)}
-                                >
-                              </input>
-                            </>) : (<>{row.original.email}</>)
-                          }
-                        </td>
-                      );
-                    case 'VPN ID':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {
-                            updatedRows.row === Number(row.id) && updatedRows.updating ? 
-                            (<>
-                              <input 
-                                type='text'
-                                value={newVpnId}
-                                placeholder={row.original.vpnid}
-                                className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
-                                onChange={e => setNewVpnId(e.target.value)}
-                                >
-                              </input>
-                            </>) : (<>{row.original.vpnid}</>)
-                          }
-                        </td>
-                      );
-                    case 'Certificate Authority':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.certificateAuthority}
-                        </td>
-                      );
-                    case 'Certificate':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.certificate}
-                        </td>
-                      );
-                    case 'Description':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[9rem] hover:text-wrap'>
-                          {row.original.description}
-                        </td>
-                      );
-                    case 'Data Ciphers':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.dataCiphers}
-                        </td>
-                      );
-                    case 'TLS':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.tlsStaticKey}
-                        </td>
-                      );
-                    case 'Data Ciphers Fallback':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.dataCiphersFallback}
-                        </td>
-                      );
-                    case 'Digest':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.digest}
-                        </td>
-                      );
-                    case 'Dev Mode':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.devMode}
-                        </td>
-                      );
-                    case 'Protocol':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.protocol}
-                        </td>
-                      );
-                    case 'Local Port':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.localPort}
-                        </td>
-                      );
-                    case 'Type':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.type}
-                        </td>
-                      );
-                    case 'Private Key':
-                      return (
-                        <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
-                          {row.original.privateKey}
-                        </td>
-                      );
-                  }
+    <div className=' inline-flex'>
+      <div className="p-2">
+        <div className="h-2" />
+        <table>
+          <thead>
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => {
+                  return (
+                    <th key={header.id} colSpan={header.colSpan}>
+                      {header.isPlaceholder ? null : (
+                        <div>
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                          {header.column.getCanFilter() ? (
+                            <div>
+                              <Filter column={header.column} table={table} />
+                            </div>
+                          ) : null}
+                        </div>
+                      )}
+                    </th>
+                  )
                 })}
-                <td>
-                  <button 
-                    className='bg-primary-purple text-white rounded-md px-4 py-2 ml-1'
-                    onClick={async () => 
-                    {
-                      if (updatedRows.row === Number(row.id) && updatedRows.updating === true) {
-                        var response;
-                        if (newEmail.length > 0 && newVpnId.length > 0) {
-                          response = await updateUser(newEmail, newVpnId, row.original.email, row.original.vpnid)
-                        }
-                        else if (newEmail.length === 0) {
-                          response = await updateUser(row.original.email, newVpnId, row.original.email, row.original.vpnid)
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {table.getRowModel().rows.map(row => {
+              return (
+                <tr key={row.id}>
+                  {row.getVisibleCells().map(cell => {
+                    switch (cell.column.columnDef.header) {
+                      case 'Email':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[18rem] hover:text-wrap'>
+                            {
+                              updatedRows.row === Number(row.id) && updatedRows.updating ?
+                                (<>
+                                  <input
+                                    type='text'
+                                    value={newEmail}
+                                    placeholder={row.original.email}
+                                    className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+                                    onChange={e => setNewEmail(e.target.value)}
+                                  >
+                                  </input>
+                                </>) : (<>{row.original.email}</>)
+                            }
+                          </td>
+                        );
+                      case 'VPN ID':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {
+                              updatedRows.row === Number(row.id) && updatedRows.updating ?
+                                (<>
+                                  <input
+                                    type='text'
+                                    value={newVpnId}
+                                    placeholder={row.original.vpnid}
+                                    className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+                                    onChange={e => setNewVpnId(e.target.value)}
+                                  >
+                                  </input>
+                                </>) : (<>{row.original.vpnid}</>)
+                            }
+                          </td>
+                        );
+                      case 'Certificate Authority':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.certificateAuthority}
+                          </td>
+                        );
+                      case 'Certificate':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.certificate}
+                          </td>
+                        );
+                      case 'Description':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[9rem] hover:text-wrap'>
+                            {row.original.description}
+                          </td>
+                        );
+                      case 'Data Ciphers':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.dataCiphers}
+                          </td>
+                        );
+                      case 'TLS':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.tlsStaticKey}
+                          </td>
+                        );
+                      case 'Data Ciphers Fallback':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.dataCiphersFallback}
+                          </td>
+                        );
+                      case 'Digest':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.digest}
+                          </td>
+                        );
+                      case 'Dev Mode':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.devMode}
+                          </td>
+                        );
+                      case 'Protocol':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.protocol}
+                          </td>
+                        );
+                      case 'Local Port':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.localPort}
+                          </td>
+                        );
+                      case 'Type':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.type}
+                          </td>
+                        );
+                      case 'Private Key':
+                        return (
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                            {row.original.privateKey}
+                          </td>
+                        );
+                    }
+                  })}
+                  <td>
+                    <button
+                      className='bg-primary-purple text-white rounded-md px-4 py-2 ml-1'
+                      onClick={async () => {
+                        if (updatedRows.row === Number(row.id) && updatedRows.updating === true) {
+                          var response;
+                          if (newEmail.length > 0 && newVpnId.length > 0) {
+                            response = await updateUser(newEmail, newVpnId, row.original.email, row.original.vpnid)
+                          }
+                          else if (newEmail.length === 0) {
+                            response = await updateUser(row.original.email, newVpnId, row.original.email, row.original.vpnid)
+                          }
+                          else {
+                            response = await updateUser(newEmail, row.original.vpnid, row.original.email, row.original.vpnid)
+                          }
+                          if (response.status === 200) {
+                            const res = await getAll();
+                            setData(res);
+                          }
+                          setUpdatedRows({ row: Number(row.id), updating: false })
+                          setNewEmail("");
+                          setNewVpnId("");
                         }
                         else {
-                          response = await updateUser(newEmail, row.original.vpnid, row.original.email, row.original.vpnid)
+                          setUpdatedRows({ row: Number(row.id), updating: true })
+                          setNewEmail("");
+                          setNewVpnId("");
                         }
-                        if (response.status === 200) {
-                          const res = await getAll();
-                          setData(res);
-                        }
-                        setUpdatedRows({row: Number(row.id), updating: false})
-                        setNewEmail("");
-                        setNewVpnId("");
-                      }
-                      else {
-                        setUpdatedRows({row: Number(row.id), updating: true})
-                        setNewEmail("");
-                        setNewVpnId("");
-                      }
-                    }}
-                  >{updatedRows.row === Number(row.id) && updatedRows.updating ? "Save" : "Edit"}</button>
-                  {updatedRows.row === Number(row.id) && updatedRows.updating ? (<>
-                  <button
-                  className=' bg-red-900 text-white rounded-md px-4 py-2 ml-1'
-                  onClick={() => {
-                    setUpdatedRows({row: 0, updating: false})
-                    setNewEmail("");
-                    setNewVpnId("");
-                  }}
-                  >Cancel</button>
-                  </>) : (<></>)}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      <div className="h-2" />
-      <div className="flex items-center gap-2">
-        <button
-          className="border rounded p-1"
-          onClick={() => table.setPageIndex(0)}
-          disabled={!table.getCanPreviousPage()}
-        >
-          {'<<'}
-        </button>
-        <button
-          className="border rounded p-1"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          {'<'}
-        </button>
-        <button
-          className="border rounded p-1"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
-          {'>'}
-        </button>
-        <button
-          className="border rounded p-1"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
-        >
-          {'>>'}
-        </button>
-        <span className="flex items-center gap-1">
-          <div>Page</div>
-          <strong>
-            {table.getState().pagination.pageIndex + 1} of{' '}
-            {table.getPageCount()}
-          </strong>
-        </span>
-        <span className="flex items-center gap-1">
-          | Go to page:
-          <input
-            type="number"
-            min={1}
-            max={table.getPageCount()}
-            defaultValue={table.getState().pagination.pageIndex + 1}
+                      }}
+                    >{updatedRows.row === Number(row.id) && updatedRows.updating ? "Save" : "Edit"}</button>
+                    {updatedRows.row === Number(row.id) && updatedRows.updating ? (<>
+                      <button
+                        className=' bg-red-900 text-white rounded-md px-4 py-2 ml-1'
+                        onClick={() => {
+                          setUpdatedRows({ row: 0, updating: false })
+                          setNewEmail("");
+                          setNewVpnId("");
+                        }}
+                      >Cancel</button>
+                    </>) : (<></>)}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        <div className="h-2" />
+        <div className="flex items-center gap-2">
+          <button
+            className="border rounded p-1"
+            onClick={() => table.setPageIndex(0)}
+            disabled={!table.getCanPreviousPage()}
+          >
+            {'<<'}
+          </button>
+          <button
+            className="border rounded p-1"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            {'<'}
+          </button>
+          <button
+            className="border rounded p-1"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
+            {'>'}
+          </button>
+          <button
+            className="border rounded p-1"
+            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+            disabled={!table.getCanNextPage()}
+          >
+            {'>>'}
+          </button>
+          <span className="flex items-center gap-1">
+            <div>Page</div>
+            <strong>
+              {table.getState().pagination.pageIndex + 1} of{' '}
+              {table.getPageCount()}
+            </strong>
+          </span>
+          <span className="flex items-center gap-1">
+            | Go to page:
+            <input
+              type="number"
+              min={1}
+              max={table.getPageCount()}
+              defaultValue={table.getState().pagination.pageIndex + 1}
+              onChange={e => {
+                const page = e.target.value ? Number(e.target.value) - 1 : 0
+                table.setPageIndex(page)
+              }}
+              className="border p-1 rounded w-16"
+            />
+          </span>
+          <select
+            value={table.getState().pagination.pageSize}
             onChange={e => {
-              const page = e.target.value ? Number(e.target.value) - 1 : 0
-              table.setPageIndex(page)
+              table.setPageSize(Number(e.target.value))
             }}
-            className="border p-1 rounded w-16"
-          />
-        </span>
-        <select
-          value={table.getState().pagination.pageSize}
-          onChange={e => {
-            table.setPageSize(Number(e.target.value))
-          }}
-        >
-          {[10, 20, 30, 40, 50].map(pageSize => (
-            <option key={pageSize} value={pageSize}>
-              Show {pageSize}
-            </option>
-          ))}
-        </select>
-      </div>
-      {/* <div>{table.getRowModel().rows.length} Rows</div> */}
-      {/* <div>
+          >
+            {[10, 20, 30, 40, 50].map(pageSize => (
+              <option key={pageSize} value={pageSize}>
+                Show {pageSize}
+              </option>
+            ))}
+          </select>
+        </div>
+        {/* <div>{table.getRowModel().rows.length} Rows</div> */}
+        {/* <div>
         <button onClick={() => rerender()}>Force Rerender</button>
       </div> */}
+      </div>
+      <div className="p-2">
+        <div className="h-2" />
+        <input
+          type='file'
+          accept='.csv'
+          ref={fileRef}
+          className='hidden'
+          onChange={(event) => {
+            fileInput(event);
+            event.target.value = "";
+          }}
+        >
+        </input>
+        <button
+          type='button'
+          onClick={() => setShowButtons(!showButtons)}
+          className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md mr-2 hover:cursor-pointer">
+          Import CSV file
+        </button>
+        <br></br>
+        <div
+          hidden={!showButtons}>
+          <button
+            type='button'
+            onClick={() => handleFileClick(true)}
+            className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 mb-2 mt-2 hover:cursor-pointer'>
+            Update rows
+          </button>
+          <button
+            type='button'
+            onClick={() => handleFileClick(false)}
+            className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 hover:cursor-pointer'>
+            Overwrite rows
+          </button>
+        </div>
+        <br></br>
+        {fileUrl && (
+          <a
+            href={fileUrl}
+            download="users_export.csv"
+            className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md mr-2 hover:cursor-pointer"
+          >
+            Export CSV file
+          </a>
+        )}
+      </div>
     </div>
   )
 }

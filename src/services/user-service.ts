@@ -47,6 +47,36 @@ export async function getFile(email: string) {
   return window.URL.createObjectURL(blob);
 }
 
+export async function exportCSV() {
+  const response = await axios.get(
+    `${API_URL}teacher/export-csv`,
+    { responseType: "blob" },
+  );
+
+  const blob = new Blob([response.data], {
+    type: response.headers["content-type"],
+  });
+
+  return window.URL.createObjectURL(blob);
+}
+
+export async function importCSV(file: File, updateExisting: boolean) {
+  const formData = new FormData()
+  formData.append('file', file)
+  const config = {
+    headers: {
+      "Content-Type": "multipart/form-data"
+    }
+  }
+  const response = await axios.post(
+    `${API_URL}teacher/import-csv/${updateExisting}`,
+    formData,
+    config
+  );
+
+  return response;
+}
+
 export async function getFontysUser() {
   const response = await axios.get("https://api.fhict.nl/people/me", {
     headers: {
@@ -63,3 +93,4 @@ export async function updateUser(email:string, vpnId: string, oldEmail: string, 
   { vpnid: vpnId, email:email, oldEmail: oldEmail, oldVpnId: oldVpnId })
   return response;
 }
+
