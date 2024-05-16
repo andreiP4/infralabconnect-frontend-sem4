@@ -8,13 +8,14 @@ import ConfigFileCard from "../components/config-file-card";
 import { TokenResponse } from "../types/token-response";
 import { AxiosError } from "axios";
 import { LoaderCircle } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
   const [user, setUser] = useState<any | null>(null); // TODO: replace with proper user type
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -65,6 +66,7 @@ const Login = () => {
 
     // Clear the URL parameters
     window.history.replaceState({}, document.title, "/");
+    navigate("/", { replace: true });
   };
 
   if (isLoading) {
@@ -86,13 +88,12 @@ const Login = () => {
           If you think this might be an error, please reach out to a system
           administrator.
         </p>
-        <Link
-          to="/"
+        <button
           className="text-primary-purple-dark underline mt-4 hover:text-primary-purple"
           onClick={handleLogout}
         >
           Try logging in again
-        </Link>
+        </button>
       </div>
     );
   } else if (error === "Error") {
