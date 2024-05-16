@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import RunScriptsButton from "./run-scripts-button";
 
 export default function Navbar() {
-  const token = localStorage.getItem("access_token");
+  const token = sessionStorage.getItem("access_token");
 
   if (!token) {
     return null;
