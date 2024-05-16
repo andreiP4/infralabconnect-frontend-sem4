@@ -61,9 +61,6 @@ const Login = () => {
     sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("expires_in");
     sessionStorage.removeItem("id_token");
-    // Send a request to your server to clear the connect.sid cookie
-    await fetch("/clear-cookie", { method: "POST" });
-
     // Clear the URL parameters
     window.history.replaceState({}, document.title, "/");
     navigate("/", { replace: true });
