@@ -2,6 +2,12 @@ import { NavLink } from "react-router-dom";
 import RunScriptsButton from "./run-scripts-button";
 
 export default function Navbar() {
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    return null;
+  }
+
   return (
     <nav className="bg-primary-purple sticky top-0">
       <div className="max-w-7xl px-2">
@@ -17,7 +23,7 @@ export default function Navbar() {
             </div>
             <div className="hidden sm:block md:ml-10">
               <div className="flex space-x-4">
-              <NavLink
+                <NavLink
                   to="/teacher"
                   className={({ isActive }) =>
                     `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
