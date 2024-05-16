@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import {
+  authorize,
   exchangeCodeForToken,
   redirectToLogin,
 } from "../services/auth-service";
 import ConfigFileCard from "../components/config-file-card";
 import { TokenResponse } from "../types/token-response";
-import { getFontysUser } from "../services/user-service";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
   const [user, setUser] = useState<any | null>(null); // TODO: replace with proper user type
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -30,8 +31,16 @@ const Login = () => {
 
           window.history.replaceState({}, document.title, "/");
 
-          const user = await getFontysUser();
-          setUser(user);
+          try {
+            const response = await authorize();
+            setUser(response);
+          } catch (error) {
+            if (error instanceof Error) {
+              setError(error);
+            } else {
+              setError(new Error("An unknown error occurred"));
+            }
+          }
         } catch (error) {
           console.error("Error:", error);
         }
@@ -44,6 +53,10 @@ const Login = () => {
 
   if (isLoading) {
     return <p>Loading...</p>;
+  }
+
+  if (error) {
+    return <p>{error.message}</p>;
   }
 
   return (
