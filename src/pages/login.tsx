@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import {
+  authorize,
   exchangeCodeForToken,
   redirectToLogin,
 } from "../services/auth-service";
 import ConfigFileCard from "../components/config-file-card";
 import { TokenResponse } from "../types/token-response";
-import { getFontysUser } from "../services/user-service";
+import { AxiosError } from "axios";
+import { LoaderCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
   const [user, setUser] = useState<any | null>(null); // TODO: replace with proper user type
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -30,10 +34,20 @@ const Login = () => {
 
           window.history.replaceState({}, document.title, "/");
 
-          const user = await getFontysUser();
+          const user = await authorize();
           setUser(user);
         } catch (error) {
-          console.error("Error:", error);
+          if (error instanceof Error) {
+            const axiosError = error as AxiosError;
+            if (axiosError.response && axiosError.response.status === 404) {
+              setError("User not found.");
+            } else {
+              setError("Error");
+            }
+          } else {
+            setError("Error");
+          }
+          sessionStorage.clear();
         }
       }
       setIsLoading(false);
@@ -42,8 +56,52 @@ const Login = () => {
     fetchToken();
   }, []);
 
+  const handleLogout = async () => {
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("expires_in");
+    sessionStorage.removeItem("id_token");
+    // Send a request to your server to clear the connect.sid cookie
+    await fetch("/clear-cookie", { method: "POST" });
+
+    // Clear the URL parameters
+    window.history.replaceState({}, document.title, "/");
+  };
+
   if (isLoading) {
-    return <p>Loading...</p>;
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <LoaderCircle className="animate-spin rounded-full h-32 w-32 text-primary-purple" />
+      </div>
+    );
+  }
+
+  if (error === "User not found.") {
+    return (
+      <div className="flex flex-col items-center mt-20">
+        <p className="mb-4">403 Forbidden</p>
+        <p className="text-2xl mb-2">
+          You do not have access to InfralabConnect.
+        </p>
+        <p className="text-gray-700">
+          If you think this might be an error, please reach out to a system
+          administrator.
+        </p>
+        <Link
+          to="/"
+          className="text-primary-purple-dark underline mt-4 hover:text-primary-purple"
+          onClick={handleLogout}
+        >
+          Try logging in again
+        </Link>
+      </div>
+    );
+  } else if (error === "Error") {
+    return (
+      <div className="flex flex-col items-center mt-20">
+        <p className="mb-2">Error</p>
+        <p className="text-2xl">Something went wrong.</p>
+      </div>
+    );
   }
 
   return (
