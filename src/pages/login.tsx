@@ -8,6 +8,7 @@ import ConfigFileCard from "../components/config-file-card";
 import { TokenResponse } from "../types/token-response";
 import { AxiosError } from "axios";
 import { LoaderCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
@@ -33,23 +34,20 @@ const Login = () => {
 
           window.history.replaceState({}, document.title, "/");
 
-          try {
-            const response = await authorize();
-            setUser(response);
-          } catch (error) {
-            if (error instanceof Error) {
-              const axiosError = error as AxiosError;
-              if (axiosError.response && axiosError.response.status === 404) {
-                setError("User not found.");
-              } else {
-                setError("Error");
-              }
+          const user = await authorize();
+          setUser(user);
+        } catch (error) {
+          if (error instanceof Error) {
+            const axiosError = error as AxiosError;
+            if (axiosError.response && axiosError.response.status === 404) {
+              setError("User not found.");
             } else {
               setError("Error");
             }
+          } else {
+            setError("Error");
           }
-        } catch (error) {
-          console.error("Error:", error);
+          sessionStorage.clear();
         }
       }
       setIsLoading(false);
@@ -69,12 +67,21 @@ const Login = () => {
   if (error === "User not found.") {
     return (
       <div className="flex flex-col items-center mt-20">
-        <p className="mb-2">403 Forbidden</p>
-        <p className="text-2xl">You do not have access to InfralabConnect.</p>
+        <p className="mb-4">403 Forbidden</p>
+        <p className="text-2xl mb-2">
+          You do not have access to InfralabConnect.
+        </p>
         <p className="text-gray-700">
           If you think this might be an error, please reach out to a system
           administrator.
         </p>
+        <Link
+          to="/"
+          className="text-primary-purple-dark underline mt-4 hover:text-primary-purple"
+          onClick={() => window.history.replaceState({}, document.title, "/")}
+        >
+          Try logging in again
+        </Link>
       </div>
     );
   } else if (error === "Error") {
