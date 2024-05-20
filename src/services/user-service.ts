@@ -1,5 +1,6 @@
 import axios from "axios";
 import { TableRow } from "../types/table-row";
+import { TeacherTableRow } from "../types/teacher-table-row";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -91,6 +92,29 @@ export async function getFontysUser() {
 export async function updateUser(email:string, vpnId: string, oldEmail: string, oldVpnId: string) {
   const response = await axios.put(`${API_URL}teacher/users`, 
   { vpnid: vpnId, email:email, oldEmail: oldEmail, oldVpnId: oldVpnId })
+  return response;
+}
+
+export async function updateTeacher(email:string, oldEmail: string) {
+  const response = await axios.put(`${API_URL}teacher/teachers`, 
+  { newEmail:email, oldEmail: oldEmail })
+  return response;
+}
+
+export async function getAllTeachers() : Promise<TeacherTableRow[]> {
+  const response = await axios.get<TeacherTableRow[]>(`${API_URL}teacher/teachers`);
+  return response.data;
+}
+
+export async function deleteTeacher(email:string) {
+  const response = await axios.delete(`${API_URL}teacher/teachers/${email}`)
+  return response;
+}
+
+export async function addTeacher(email:string) {
+  const response = await axios.post(`${API_URL}teacher/teachers`,
+    { email: email }
+  )
   return response;
 }
 

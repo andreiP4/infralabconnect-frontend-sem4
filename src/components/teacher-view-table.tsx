@@ -56,6 +56,10 @@ function useSkipper() {
   return [shouldSkip, skip] as const;
 }
 
+function timeout(delay: number) {
+  return new Promise(res => setTimeout(res, delay));
+}
+
 export default function TeacherTable({
   tableData,
 }: {
@@ -144,9 +148,14 @@ export default function TeacherTable({
     if (event.target.files !== null) {
       const response = await importCSV(event.target.files[0], updateExisting);
       if (response.status === 200) {
-        await getAll().then(
-          res => setData(res)
-        );
+        if (updateExisting) {
+          await timeout(2000)
+        }
+        else {
+          await timeout(1000)
+        }
+        const res = await getAll();
+        setData(res);
         setUpdateExisting(true);
         alert("Success updating table!");
       }
@@ -195,7 +204,7 @@ export default function TeacherTable({
   });
 
   return (
-    <div className=' inline-flex'>
+    <div className='inline-flex'>
       <div className="p-2">
         <div className="h-2" />
         <table>
@@ -349,15 +358,19 @@ export default function TeacherTable({
                           if (newEmail.length > 0 && newVpnId.length > 0) {
                             response = await updateUser(newEmail, newVpnId, row.original.email, row.original.vpnid)
                           }
-                          else if (newEmail.length === 0) {
+                          else if (newEmail.length === 0 && newVpnId.length > 0) {
                             response = await updateUser(row.original.email, newVpnId, row.original.email, row.original.vpnid)
                           }
-                          else {
+                          else if (newVpnId.length === 0 && newEmail.length > 0) {
                             response = await updateUser(newEmail, row.original.vpnid, row.original.email, row.original.vpnid)
+                          }
+                          else {
+                            response = await updateUser(row.original.email, row.original.vpnid, row.original.email, row.original.vpnid)
                           }
                           if (response.status === 200) {
                             const res = await getAll();
                             setData(res);
+                            alert("User updated successfully!");
                           }
                           setUpdatedRows({ row: Number(row.id), updating: false })
                           setNewEmail("");
@@ -450,10 +463,6 @@ export default function TeacherTable({
             ))}
           </select>
         </div>
-        {/* <div>{table.getRowModel().rows.length} Rows</div> */}
-        {/* <div>
-        <button onClick={() => rerender()}>Force Rerender</button>
-      </div> */}
       </div>
       <div className="p-2">
         <div className="h-2" />
@@ -477,18 +486,20 @@ export default function TeacherTable({
         <br></br>
         <div
           hidden={!showButtons}>
-          <button
-            type='button'
-            onClick={() => handleFileClick(true)}
-            className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 mb-2 mt-2 hover:cursor-pointer'>
-            Update rows
-          </button>
-          <button
-            type='button'
-            onClick={() => handleFileClick(false)}
-            className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 hover:cursor-pointer'>
-            Overwrite rows
-          </button>
+          <div className='inline-grid -mb-2'>
+            <button
+              type='button'
+              onClick={() => handleFileClick(true)}
+              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 mb-2 mt-2 hover:cursor-pointer'>
+              Update rows
+            </button>
+            <button
+              type='button'
+              onClick={() => handleFileClick(false)}
+              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 hover:cursor-pointer'>
+              Overwrite rows
+            </button>
+          </div>
         </div>
         <br></br>
         {fileUrl && (
