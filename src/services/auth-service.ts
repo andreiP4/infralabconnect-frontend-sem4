@@ -45,5 +45,7 @@ export async function authorize() {
       Authorization: `Bearer ${sessionStorage.getItem("access_token")}`,
     },
   });
+  sessionStorage.setItem("Access_token", response.data.accessToken);
+  sessionStorage.setItem("Refresh_token", response.data.refreshToken);
   return response.data;
 }
