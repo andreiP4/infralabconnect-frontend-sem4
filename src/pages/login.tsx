@@ -133,12 +133,12 @@ const Login = () => {
         </>
       )}
       {role === "teacher" && <TeacherPage />}
-      {role === null && (
+      {/* {role === null && (
         <div className="flex flex-col items-center mt-20">
           <p className="mb-2">Error</p>
           <p className="text-2xl">Something went wrong.</p>
         </div>
-      )}
+      )} */}
     </>
   );
 };
