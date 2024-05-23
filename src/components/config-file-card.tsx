@@ -12,7 +12,11 @@ export default function ConfigFileCard() {
   useEffect(() => {
     const fetchServerCertificates = async () => {
       try {
-        const fileUrl = await getFile(jwtDecode(sessionStorage.getItem("Access_token") || "").sub!); 
+        const email = jwtDecode(
+          sessionStorage.getItem("Access_token") || "",
+        ).sub!;
+        console.log(email);
+        const fileUrl = await getFile(email);
         if (fileUrl) setFileUrl(fileUrl);
       } catch (error) {
         console.error(error);
