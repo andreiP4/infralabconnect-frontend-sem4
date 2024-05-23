@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getFile } from "../services/user-service";
 import FilePreviewModal from "./preview-file-modal";
 import openvpnLogo from "../assets/openvpn-logo.png";
+import { jwtDecode } from "jwt-decode";
 
 export default function ConfigFileCard() {
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
@@ -11,7 +12,7 @@ export default function ConfigFileCard() {
   useEffect(() => {
     const fetchServerCertificates = async () => {
       try {
-        const fileUrl = await getFile("max.cornelissen@student.fontys.nl"); // hardcoded email
+        const fileUrl = await getFile(jwtDecode(sessionStorage.getItem("Access_token") || "").sub!); 
         if (fileUrl) setFileUrl(fileUrl);
       } catch (error) {
         console.error(error);

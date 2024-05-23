@@ -49,3 +49,8 @@ export async function authorize() {
   sessionStorage.setItem("Refresh_token", response.data.refreshToken);
   return response.data;
 }
+
+export async function getRefreshToken(refreshToken: string) {
+  const response = await axios.post(`${API_URL}auth/refresh-token`, { refreshToken: refreshToken });
+  return response;
+}

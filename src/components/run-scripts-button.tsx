@@ -7,9 +7,9 @@ export default function RunScriptsButton() {
     <button
       onClick={runScripts}
       disabled={isPending}
-      className="text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md"
+      className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md hover:cursor-pointer text-nowrap mt-4"
     >
-      {isPending ? "Running..." : "Run Script"}
+      {isPending ? "Running..." : "Run Scripts"}
     </button>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, ChangeEvent } from 'react';
+import RunScriptsButton from "./run-scripts-button";
 // import { useReducer } from 'react';
 import {
   Column,
@@ -13,6 +14,7 @@ import {
 } from '@tanstack/react-table';
 import { TableRow } from '../types/table-row';
 import { updateUser, getAll, exportCSV, importCSV } from '../services/user-service';
+import { LoaderCircle } from "lucide-react";
 
 declare module '@tanstack/react-table' {
   interface TableMeta<TData extends RowData> {
@@ -137,6 +139,7 @@ export default function TeacherTable({
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
   const [showButtons, setShowButtons] = useState(false);
   const [updateExisting, setUpdateExisting] = useState(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const handleFileClick = (update: boolean) => {
     setUpdateExisting(update);
@@ -146,24 +149,22 @@ export default function TeacherTable({
   }
   const fileInput = async (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files !== null) {
+      setIsLoading(true);
       const response = await importCSV(event.target.files[0], updateExisting);
       if (response.status === 200) {
-        if (updateExisting) {
-          await timeout(2000)
-        }
-        else {
-          await timeout(1000)
-        }
+        await timeout(2000)
         const res = await getAll();
         setData(res);
+        getCsv();
         setUpdateExisting(true);
-        alert("Success updating table!");
+        //alert("Success updating table!");
       }
+      setIsLoading(false);
+      setShowButtons(false);
     }
   }
 
-  useEffect(() => {
-    setData(tableData);
+  function getCsv() {
     const getCSV = async () => {
       try {
         const fileUrl = await exportCSV();
@@ -172,8 +173,13 @@ export default function TeacherTable({
         console.error(error);
       }
     };
-
+  
     getCSV();
+  }
+
+  useEffect(() => {
+    setData(tableData);
+    getCsv()
   }, [tableData])
 
   const table = useReactTable({
@@ -203,9 +209,18 @@ export default function TeacherTable({
     debugTable: false,
   });
 
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+          <LoaderCircle className="animate-spin rounded-full h-32 w-32 text-primary-purple" />
+          {/* <h1 className='text-primary-purple'>Importing users, please wait...</h1> */}
+      </div>
+    );
+  }
+
   return (
-    <div className='inline-flex'>
-      <div className="p-2">
+    <div className='grid grid-cols-12 justify-between'>
+      <div className="p-2 col-span-11">
         <div className="h-2" />
         <table>
           <thead>
@@ -241,7 +256,7 @@ export default function TeacherTable({
                     switch (cell.column.columnDef.header) {
                       case 'Email':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[18rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-2 py-1 whitespace-nowrap border truncate max-w-[18rem] '>
                             {
                               updatedRows.row === Number(row.id) && updatedRows.updating ?
                                 (<>
@@ -249,7 +264,7 @@ export default function TeacherTable({
                                     type='text'
                                     value={newEmail}
                                     placeholder={row.original.email}
-                                    className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+                                    className='w-64 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-0.5'
                                     onChange={e => setNewEmail(e.target.value)}
                                   >
                                   </input>
@@ -259,7 +274,7 @@ export default function TeacherTable({
                         );
                       case 'VPN ID':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] '>
                             {
                               updatedRows.row === Number(row.id) && updatedRows.updating ?
                                 (<>
@@ -267,7 +282,7 @@ export default function TeacherTable({
                                     type='text'
                                     value={newVpnId}
                                     placeholder={row.original.vpnid}
-                                    className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+                                    className='w-9 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-0.5'
                                     onChange={e => setNewVpnId(e.target.value)}
                                   >
                                   </input>
@@ -277,73 +292,73 @@ export default function TeacherTable({
                         );
                       case 'Certificate Authority':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.certificateAuthority}
                           </td>
                         );
                       case 'Certificate':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.certificate}
                           </td>
                         );
                       case 'Description':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[9rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[9rem] '>
                             {row.original.description}
                           </td>
                         );
                       case 'Data Ciphers':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.dataCiphers}
                           </td>
                         );
                       case 'TLS':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.tlsStaticKey}
                           </td>
                         );
                       case 'Data Ciphers Fallback':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.dataCiphersFallback}
                           </td>
                         );
                       case 'Digest':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.digest}
                           </td>
                         );
                       case 'Dev Mode':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.devMode}
                           </td>
                         );
                       case 'Protocol':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.protocol}
                           </td>
                         );
                       case 'Local Port':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.localPort}
                           </td>
                         );
                       case 'Type':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.type}
                           </td>
                         );
                       case 'Private Key':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
                             {row.original.privateKey}
                           </td>
                         );
@@ -370,6 +385,7 @@ export default function TeacherTable({
                           if (response.status === 200) {
                             const res = await getAll();
                             setData(res);
+                            getCsv()
                             alert("User updated successfully!");
                           }
                           setUpdatedRows({ row: Number(row.id), updating: false })
@@ -458,7 +474,7 @@ export default function TeacherTable({
           >
             {[10, 20, 30, 40, 50].map(pageSize => (
               <option key={pageSize} value={pageSize}>
-                Show {pageSize}
+                {pageSize} per page
               </option>
             ))}
           </select>
@@ -480,7 +496,7 @@ export default function TeacherTable({
         <button
           type='button'
           onClick={() => setShowButtons(!showButtons)}
-          className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md mr-2 hover:cursor-pointer">
+          className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md hover:cursor-pointer text-nowrap">
           Import CSV file
         </button>
         <br></br>
@@ -490,13 +506,13 @@ export default function TeacherTable({
             <button
               type='button'
               onClick={() => handleFileClick(true)}
-              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 mb-2 mt-2 hover:cursor-pointer'>
+              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mb-2 mt-2 hover:cursor-pointer'>
               Update rows
             </button>
             <button
               type='button'
               onClick={() => handleFileClick(false)}
-              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mr-2 hover:cursor-pointer'>
+              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md hover:cursor-pointer'>
               Overwrite rows
             </button>
           </div>
@@ -506,11 +522,13 @@ export default function TeacherTable({
           <a
             href={fileUrl}
             download="users_export.csv"
-            className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md mr-2 hover:cursor-pointer"
+            className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md hover:cursor-pointer text-nowrap"
           >
             Export CSV file
           </a>
         )}
+        <br></br>
+        <RunScriptsButton/>
       </div>
     </div>
   )

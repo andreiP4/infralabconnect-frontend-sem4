@@ -111,8 +111,8 @@ export default function TeachersTable({
   });
 
   return (
-    <div className='inline-flex'>
-      <div className="p-2">
+    <div className='grid grid-cols-3'>
+      <div className="p-2 col-span-2">
         <div className="h-2" />
         <table>
           <thead>
@@ -298,12 +298,17 @@ export default function TeachersTable({
         className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto'
         onChange={e => setAddTeacherEmail(e.target.value)}></input>
         <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-4' onClick={async () => {
-          const response = await addTeacher(addTeacherEmail);
-          if (response.status === 201) {
-            const res = await getAllTeachers();
-            setData(res);
-            setAddTeacherEmail("")
-            alert("Added teacher successfully!");
+          if (addTeacherEmail.length > 0) {
+            const response = await addTeacher(addTeacherEmail);
+            if (response.status === 201) {
+              const res = await getAllTeachers();
+              setData(res);
+              setAddTeacherEmail("")
+              alert("Added teacher successfully!");
+            }
+          }
+          else {
+            alert("Teacher email cannot be empty!")
           }
         }}>Add</button>
       </div>

@@ -1,8 +1,7 @@
 import { NavLink } from "react-router-dom";
-import RunScriptsButton from "./run-scripts-button";
 
 export default function Navbar() {
-  const token = sessionStorage.getItem("access_token");
+  const token = sessionStorage.getItem("Access_token") || sessionStorage.getItem("access_token");
 
   if (!token) {
     return null;
@@ -32,46 +31,13 @@ export default function Navbar() {
                   Teacher View
                 </NavLink>
                 <NavLink
-                  to="/users"
+                  to="/teachers"
                   className={({ isActive }) =>
                     `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
                   }
                 >
-                  Users
+                  Teachers List
                 </NavLink>
-                <NavLink
-                  to="/configs"
-                  className={({ isActive }) =>
-                    `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
-                  }
-                >
-                  Configs
-                </NavLink>
-                <NavLink
-                  to="/certificates"
-                  className={({ isActive }) =>
-                    `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
-                  }
-                >
-                  Certificates
-                </NavLink>
-                <NavLink
-                  to="/server-certificates"
-                  className={({ isActive }) =>
-                    `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
-                  }
-                >
-                  Server Certificates
-                </NavLink>
-                <NavLink
-                  to="/certificate-authorities"
-                  className={({ isActive }) =>
-                    `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
-                  }
-                >
-                  Certificate Authorities
-                </NavLink>
-                <RunScriptsButton />
               </div>
             </div>
           </div>
