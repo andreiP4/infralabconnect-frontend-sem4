@@ -1,7 +1,7 @@
 import useRunScripts from "../services/use-run-scripts";
 
 export default function RunScriptsButton() {
-  const { error, isPending, runScripts } = useRunScripts();
+  const { isPending, runScripts } = useRunScripts();
 
   return (
     <button
