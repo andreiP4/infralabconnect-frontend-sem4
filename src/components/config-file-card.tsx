@@ -10,12 +10,11 @@ export default function ConfigFileCard() {
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    const fetchServerCertificates = async () => {
+    const fetchFile = async () => {
       try {
         const email = jwtDecode(
           sessionStorage.getItem("Access_token") || "",
         ).sub!;
-        console.log(email);
         const fileUrl = await getFile(email);
         if (fileUrl) setFileUrl(fileUrl);
       } catch (error) {
@@ -23,7 +22,7 @@ export default function ConfigFileCard() {
       }
     };
 
-    fetchServerCertificates();
+    fetchFile();
   }, []);
 
   const handleShowModal = async (event: React.MouseEvent) => {

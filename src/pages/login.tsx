@@ -67,8 +67,8 @@ const Login = () => {
     sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("expires_in");
     sessionStorage.removeItem("id_token");
-    // Send a request to your server to clear the connect.sid cookie
-    await fetch("/clear-cookie", { method: "POST" });
+    sessionStorage.removeItem("Access_token");
+    sessionStorage.removeItem("Refresh_token");
 
     // Clear the URL parameters
     window.history.replaceState({}, document.title, "/");
@@ -83,7 +83,7 @@ const Login = () => {
     );
   }
 
-  if (error === "User not found.") {
+  if (error === "User not found." || error === "Error") {
     return (
       <div className="flex flex-col items-center mt-20">
         <p className="mb-4">403 Forbidden</p>
@@ -102,27 +102,18 @@ const Login = () => {
         </button>
       </div>
     );
-  } else if (error === "Error") {
-    return (
-      <div className="flex flex-col items-center mt-20">
-        <p className="mb-2">Error</p>
-        <p className="text-2xl">Something went wrong.</p>
-      </div>
-    );
   }
 
   return (
     <>
-      {user && role === "student" && (
-        <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border flex flex-col gap-2">
-          <p>Name: {user.displayName}</p>
-          <p>Email: {user.mail}</p>
-          <p>Title: {user.title}</p>
-          <p>Personal title: {user.personalTitle}</p>
-        </div>
-      )}
-      {response && role === "student" && (
+      {response && user && role === "student" && (
         <>
+          <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border flex flex-col gap-2">
+            <p>Name: {user.displayName}</p>
+            <p>Email: {user.mail}</p>
+            <p>Title: {user.title}</p>
+            <p>Personal title: {user.personalTitle}</p>
+          </div>
           <ConfigFileCard />
         </>
       )}
