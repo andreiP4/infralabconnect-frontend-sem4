@@ -7,8 +7,8 @@ import Navbar from "./components/navbar";
 export default function App() {
   return (
     <Router>
+      <Navbar />
       <Routes>
-        <Navbar/>
         <Route path="/" element={<Login />}></Route>
         <Route element={<ProtectedRoute allowedRoles={["teacher"]} />}>
           <Route path="/teachers" element={<TeachersPage />}></Route>
