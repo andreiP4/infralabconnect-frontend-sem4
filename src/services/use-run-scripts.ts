@@ -8,14 +8,13 @@ const useRunScripts = () => {
   const runScripts = async () => {
     setIsPending(true);
     try {
-      const config = {
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem("Access_token")}`,
-        },
-      };
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL}teacher/run-scripts`,
-        config
+        `${import.meta.env.VITE_API_URL}teacher/run-scripts`, {},
+        {
+          headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("Access_token")}`,
+          },
+        }
       );
       console.log(response.data);
     } catch (error) {
