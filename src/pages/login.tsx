@@ -123,22 +123,10 @@ const Login = () => {
       )}
       {response && role === "student" && (
         <>
-          <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border flex flex-col gap-2">
-            <p>Access token: {response.access_token}</p>
-            <p>Token type: {response.token_type}</p>
-            <p>Expires in: {response.expires_in}</p>
-            <p>ID token (refresh token?): {response.id_token}</p>
-          </div>
           <ConfigFileCard />
         </>
       )}
       {role === "teacher" && <TeacherPage />}
-      {/* {role === null && (
-        <div className="flex flex-col items-center mt-20">
-          <p className="mb-2">Error</p>
-          <p className="text-2xl">Something went wrong.</p>
-        </div>
-      )} */}
     </>
   );
 };
