@@ -148,7 +148,7 @@ export default function TeachersTable({
                     switch (cell.column.columnDef.header) {
                       case 'Email':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[18rem] hover:text-wrap'>
+                          <td key={cell.id} className='text-black px-2 py-1 whitespace-nowrap border truncate max-w-[18rem] w-72'>
                             {
                               updatedRows.row === Number(row.id) && updatedRows.updating ?
                                 (<>
@@ -156,7 +156,7 @@ export default function TeachersTable({
                                     type='text'
                                     value={newEmail}
                                     placeholder={row.original.email}
-                                    className='w-full focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+                                    className='w-64 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-0.5'
                                     onChange={e => setNewEmail(e.target.value)}
                                   >
                                   </input>
@@ -295,7 +295,7 @@ export default function TeachersTable({
         type='email' 
         placeholder='e.g.: j.doe@fontys.nl' 
         value={(addTeacherEmail)}
-        className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto'
+        className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
         onChange={e => setAddTeacherEmail(e.target.value)}></input>
         <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-4' onClick={async () => {
           if (addTeacherEmail.length > 0) {
