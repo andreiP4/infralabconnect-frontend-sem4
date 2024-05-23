@@ -41,7 +41,7 @@ const Login = () => {
 
           const user = await authorize();
           setUser(user);
-          const decodedToken: Token = jwtDecode(user.Access_token);
+          const decodedToken: Token = jwtDecode(user.accessToken);
           setRole(decodedToken!.role);
         } catch (error) {
           if (error instanceof Error) {
