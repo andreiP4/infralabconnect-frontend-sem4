@@ -9,14 +9,14 @@ build-frontend:
     - sudo npm run build
   artifacts:
     paths:
-      - build/
+      - dist/
 
 deploy-frontend:
   stage: deploy
   script:
     - sudo rm -rf /var/www/html/dist/assets /var/www/html/dist/favicon.png /var/www/html/dist/index.html /var/www/html/dist/logo.png
-    - sudo mv -r build/* /var/www/html/dist/
-    - sudo rm -rf build
+    - sudo mv -r dist/* /var/www/html/dist/
+    - sudo rm -rf dist
   environment:
     name: production
     url: https://infralab.fontysict.nl/
