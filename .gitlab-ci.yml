@@ -1,6 +1,3 @@
-before_script:
-  - sudo chown -R gitlab-runner:gitlab-runner dist/ node_modules/
-
 stages:
   - build
   - deploy
