@@ -5,8 +5,8 @@ stages:
 build-frontend:
   stage: build
   script:
-    - sudo npm install
-    - sudo npm run build
+    - npm install
+    - npm run build
   artifacts:
     paths:
       - dist/
