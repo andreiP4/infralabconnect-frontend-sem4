@@ -8,8 +8,8 @@ stages:
 build-frontend:
   stage: build
   script:
-    - npm install
-    - npm run build
+    - sudo npm install
+    - sudo npm run build
   artifacts:
     paths:
       - dist/
@@ -17,11 +17,11 @@ build-frontend:
 deploy-frontend:
   stage: deploy
   script:
-    - rm -rf /var/www/html/dist/assets 
-    - rm -rf /var/www/html/dist/favicon.png 
-    - rm -rf /var/www/html/dist/index.html 
-    - rm -rf /var/www/html/dist/logo.png
-    - mv dist/* /var/www/html/dist/
+    - sudo rm -rf /var/www/html/dist/assets 
+    - sudo rm -rf /var/www/html/dist/favicon.png 
+    - sudo rm -rf /var/www/html/dist/index.html 
+    - sudo rm -rf /var/www/html/dist/logo.png
+    - sudo mv dist/* /var/www/html/dist/
 
   environment:
     name: production
