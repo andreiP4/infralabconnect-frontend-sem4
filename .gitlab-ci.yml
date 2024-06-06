@@ -16,7 +16,6 @@ deploy-frontend:
   script:
     - sudo rm -rf /var/www/html/dist/assets /var/www/html/dist/favicon.png /var/www/html/dist/index.html /var/www/html/dist/logo.png
     - sudo mv -r dist/* /var/www/html/dist/
-    - sudo rm -rf dist
   environment:
     name: production
     url: https://infralab.fontysict.nl/
