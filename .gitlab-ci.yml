@@ -14,11 +14,12 @@ build-frontend:
 deploy-frontend:
   stage: deploy
   script:
-    - rm -rf /var/www/html/dist/assets 
-    - rm -rf /var/www/html/dist/favicon.png 
-    - rm -rf /var/www/html/dist/index.html 
-    - rm -rf /var/www/html/dist/logo.png
-    - mv -r /home/gitlab-runner/builds/NtaaCQyY/0/I514409/iam-group-a-frontend/dist/* /var/www/html/dist/
+    - sudo rm -rf /var/www/html/dist/assets 
+    - sudo rm -rf /var/www/html/dist/favicon.png 
+    - sudo rm -rf /var/www/html/dist/index.html 
+    - sudo rm -rf /var/www/html/dist/logo.png
+    - sudo mv -r dist/* /var/www/html/dist/
+
   environment:
     name: production
     url: https://infralab.fontysict.nl/
