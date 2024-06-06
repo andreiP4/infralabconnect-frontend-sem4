@@ -1,6 +1,6 @@
 stages:
   - build
-  - deploy
+  # - deploy
 
 build-frontend:
   stage: build
@@ -11,14 +11,14 @@ build-frontend:
     paths:
       - dist/
 
-deploy-frontend:
-  stage: deploy
-  script:
-    - sudo rm -rf /var/www/html/dist/assets 
-    - sudo rm -rf /var/www/html/dist/favicon.png 
-    - sudo rm -rf /var/www/html/dist/index.html 
-    - sudo rm -rf /var/www/html/dist/logo.png
-    - sudo mv dist/* /var/www/html/dist/
+# deploy-frontend:
+#   stage: deploy
+#   script:
+#     - sudo rm -rf /var/www/html/dist/assets 
+#     - sudo rm -rf /var/www/html/dist/favicon.png 
+#     - sudo rm -rf /var/www/html/dist/index.html 
+#     - sudo rm -rf /var/www/html/dist/logo.png
+#     - sudo mv dist/* /var/www/html/dist/
 
   environment:
     name: production
