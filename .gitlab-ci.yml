@@ -1,0 +1,22 @@
+stages:
+  - build
+  - deploy
+
+build-frontend:
+  stage: build
+  script:
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - build/
+
+deploy-frontend:
+  stage: deploy
+  script:
+    - ssh student@192.168.254.100 'sudo rm -rf /var/www/html/dist/assets /var/www/html/dist/favicon.png /var/www/html/dist/index.html /var/www/html/dist/logo.png'
+    - scp -r build/* student@192.168.254.100:/var/www/html/dist/
+    - rm -rf build
+  environment:
+    name: production
+    url: https://infralab.fontysict.nl/
