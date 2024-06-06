@@ -7,6 +7,7 @@ build-frontend:
   script:
     - sudo npm install
     - sudo npm run build
+    - sudo chown -R gitlab-runner:gitlab-runner dist/ node_modules/
   artifacts:
     paths:
       - dist/
