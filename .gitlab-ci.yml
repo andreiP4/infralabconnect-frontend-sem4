@@ -5,8 +5,8 @@ stages:
 build-frontend:
   stage: build
   script:
-    - npm install
-    - npm run build
+    - sudo npm install
+    - sudo npm run build
   artifacts:
     paths:
       - build/
@@ -15,8 +15,8 @@ deploy-frontend:
   stage: deploy
   script:
     - sudo rm -rf /var/www/html/dist/assets /var/www/html/dist/favicon.png /var/www/html/dist/index.html /var/www/html/dist/logo.png
-    - cp -r build/* /var/www/html/dist/
-    - rm -rf build
+    - sudo mv -r build/* /var/www/html/dist/
+    - sudo rm -rf build
   environment:
     name: production
     url: https://infralab.fontysict.nl/
