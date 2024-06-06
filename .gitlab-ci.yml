@@ -18,7 +18,8 @@ deploy-frontend:
     - rm -rf /var/www/html/dist/favicon.png 
     - rm -rf /var/www/html/dist/index.html 
     - rm -rf /var/www/html/dist/logo.png
-    - mv -r dist/* /var/www/html/dist/
+    - mv -r /home/gitlab-runner/builds/NtaaCQyY/0/I514409/iam-group-a-frontend/dist/* /var/www/html/dist/
   environment:
     name: production
     url: https://infralab.fontysict.nl/
+
