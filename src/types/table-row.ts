@@ -1,4 +1,5 @@
 export type TableRow = {
+    row: string;
     email: string;
     vpnid: string;
     certificateAuthority: string;
