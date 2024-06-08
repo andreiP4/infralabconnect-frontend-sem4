@@ -5,10 +5,9 @@ stages:
 build-frontend:
   stage: build
   script:
-    - sudo usermod -a -G adm gitlab-runner
-    - sudo chown gitlab-runner:gitlab-runner /var/www/html/ dist/ node_modules/ /home/gitlab-runner/
     - sudo npm install
     - sudo npm run build
+    - sudo chown gitlab-runner:gitlab-runner dist/ node_modules/
   artifacts:
     paths:
       - dist/
