@@ -4,6 +4,8 @@ stages:
 
 build-frontend:
   stage: build
+  tags:
+    - shared
   script:
     - npm install
     - npm run build
@@ -13,6 +15,8 @@ build-frontend:
 
 deploy-frontend:
   stage: deploy
+  tags:
+    - shared
   script:
     - sudo rm -rf /var/www/html/dist/assets 
     - sudo rm -rf /var/www/html/dist/favicon.png 
