@@ -23,30 +23,30 @@ const Login = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const devMode = async () => {
-      setIsLoading(true);
+    // const devMode = async () => {
+    //   setIsLoading(true);
 
-      try {
-        //const user = await authorize();
-        setUser("user");
-        //const decodedToken: Token = jwtDecode(user.accessToken);
-        setRole("teacher");
-      } catch (error) {
-        if (error instanceof Error) {
-          const axiosError = error as AxiosError;
-          if (axiosError.response && axiosError.response.status === 404) {
-            setError("User not found.");
-          } else {
-            setError("Error");
-          }
-        } else {
-          setError("Error");
-        }
-        //sessionStorage.clear();
-      }
-      setIsLoading(false);
+    //   try {
+    //     //const user = await authorize();
+    //     setUser("user");
+    //     //const decodedToken: Token = jwtDecode(user.accessToken);
+    //     setRole("teacher");
+    //   } catch (error) {
+    //     if (error instanceof Error) {
+    //       const axiosError = error as AxiosError;
+    //       if (axiosError.response && axiosError.response.status === 404) {
+    //         setError("User not found.");
+    //       } else {
+    //         setError("Error");
+    //       }
+    //     } else {
+    //       setError("Error");
+    //     }
+    //     //sessionStorage.clear();
+    //   }
+    //   setIsLoading(false);
 
-    }
+    // }
 
     const fetchToken = async () => {
       setIsLoading(true);
@@ -85,9 +85,9 @@ const Login = () => {
       setIsLoading(false);
     };
 
-    devMode()
+    // devMode()
 
-    //fetchToken();
+    fetchToken();
   }, []);
 
   const handleLogout = async () => {

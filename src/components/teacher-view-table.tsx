@@ -214,6 +214,7 @@ export default function TeacherTable({
 
   useEffect(() => {
     setIsLoading(true);
+    setSearchQuery(["", "", "ASC"])
     timeout(2000);
     setData(tableData);
     getCsv();
