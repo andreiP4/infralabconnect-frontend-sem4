@@ -5,9 +5,9 @@ stages:
 build-frontend:
   stage: build
   script:
-    - sudo npm install
-    - sudo npm run build
-    - sudo chown gitlab-runner:gitlab-runner dist/ node_modules/
+    - npm install
+    - npm run build
+    - chown -R $(whoami):$(whoami) dist/ node_modules/
   artifacts:
     paths:
       - dist/
