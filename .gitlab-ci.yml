@@ -6,6 +6,7 @@ build-frontend:
   stage: build
   script:
     - npm install
+    - sudo cp /var/www/frontend/.env.production .
     - npm run build
   artifacts:
     paths:
