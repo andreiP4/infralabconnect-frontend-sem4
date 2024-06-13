@@ -145,7 +145,7 @@ export default function TeacherTable({
   const [addStudentEmail, setAddStudentEmail] = useState("");
   const [addStudentVpn, setAddStudentVpn] = useState("");
   const [selectDisabled, setSelectDisabled] = useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = useState<string[]>(["", "", "ASC"]);
+  const [searchQuery, setSearchQuery] = useState<string[]>(['""', '""', "ASC"]);
   const fileRef = useRef<HTMLInputElement>(null);
   const handleFileClick = (update: boolean) => {
     setUpdateExisting(update);
@@ -214,7 +214,7 @@ export default function TeacherTable({
 
   useEffect(() => {
     setIsLoading(true);
-    setSearchQuery(["", "", "ASC"])
+    setSearchQuery(['""', '""', "ASC"])
     timeout(2000);
     setData(tableData);
     getCsv();
