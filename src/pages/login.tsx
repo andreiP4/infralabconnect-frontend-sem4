@@ -50,38 +50,38 @@ const Login = () => {
 
     const fetchToken = async () => {
       setIsLoading(true);
-        // Parse the code from the URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const authorizationCode = urlParams.get("code");
+      // Parse the code from the URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const authorizationCode = urlParams.get("code");
 
-        if (!authorizationCode) {
-          redirectToLogin();
-        } else {
-          // Exchange the code for an access token via backend
-          try {
-            const response = await exchangeCodeForToken(authorizationCode);
-            setResponse(response);
+      if (!authorizationCode) {
+        redirectToLogin();
+      } else {
+        // Exchange the code for an access token via backend
+        try {
+          const response = await exchangeCodeForToken(authorizationCode);
+          setResponse(response);
 
-            window.history.replaceState({}, document.title, "/");
+          window.history.replaceState({}, document.title, "/");
 
-            const user = await authorize();
-            setUser(user);
-            const decodedToken: Token = jwtDecode(user.accessToken);
-            setRole(decodedToken!.role);
-          } catch (error) {
-            if (error instanceof Error) {
-              const axiosError = error as AxiosError;
-              if (axiosError.response && axiosError.response.status === 404) {
-                setError("User not found.");
-              } else {
-                setError("Error");
-              }
+          const user = await authorize();
+          setUser(user);
+          const decodedToken: Token = jwtDecode(user.accessToken);
+          setRole(decodedToken!.role);
+        } catch (error) {
+          if (error instanceof Error) {
+            const axiosError = error as AxiosError;
+            if (axiosError.response && axiosError.response.status === 404) {
+              setError("User not found.");
             } else {
               setError("Error");
             }
-            sessionStorage.clear();
+          } else {
+            setError("Error");
           }
+          sessionStorage.clear();
         }
+      }
       setIsLoading(false);
     };
 
@@ -137,10 +137,14 @@ const Login = () => {
       {response && user && role === "student" && (
         <>
           <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border flex flex-col gap-2">
-            <p>Name: {user.displayName}</p>
-            <p>Email: {user.mail}</p>
-            <p>Title: {user.title}</p>
-            <p>Personal title: {user.personalTitle}</p>
+            <div className="text-gray-500">Name:</div>
+            <div>{user.displayName}</div>
+            <div className="text-gray-500">Email:</div>
+            <div>{user.mail}</div>
+            <div className="text-gray-500">Title:</div>
+            <div>{user.title}</div>
+            <div className="text-gray-500">Personal title:</div>
+            <div>{user.personalTitle}</div>
           </div>
           <ConfigFileCard />
         </>
