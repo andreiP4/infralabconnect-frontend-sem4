@@ -18,7 +18,9 @@ export default function Navbar() {
               <div className="flex-shrink-0 flex items-center">
                 <NavLink
                   to="/"
-                  className="text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md"
+                  className={({ isActive }) =>
+                    `text-white hover:bg-primary-purple-dark hover:text-white px-3 py-2 rounded-md ${isActive ? "bg-primary-purple-dark text-white" : ""}`
+                  }
                 >
                   <p>InfralabConnect</p>
                 </NavLink>

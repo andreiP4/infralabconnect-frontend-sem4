@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import { Token } from "../types/token";
 import TeacherPage from "./teacher-view-page";
+import Navbar from "../components/navbar";
 
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
@@ -22,45 +23,71 @@ const Login = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchToken = async () => {
+    const devMode = async () => {
       setIsLoading(true);
 
-      // Parse the code from the URL
-      const urlParams = new URLSearchParams(window.location.search);
-      const authorizationCode = urlParams.get("code");
-
-      if (!authorizationCode) {
-        redirectToLogin();
-      } else {
-        // Exchange the code for an access token via backend
-        try {
-          const response = await exchangeCodeForToken(authorizationCode);
-          setResponse(response);
-
-          window.history.replaceState({}, document.title, "/");
-
-          const user = await authorize();
-          setUser(user);
-          const decodedToken: Token = jwtDecode(user.accessToken);
-          setRole(decodedToken!.role);
-        } catch (error) {
-          if (error instanceof Error) {
-            const axiosError = error as AxiosError;
-            if (axiosError.response && axiosError.response.status === 404) {
-              setError("User not found.");
-            } else {
-              setError("Error");
-            }
+      try {
+        //const user = await authorize();
+        setUser("user");
+        //const decodedToken: Token = jwtDecode(user.accessToken);
+        setRole("teacher");
+      } catch (error) {
+        if (error instanceof Error) {
+          const axiosError = error as AxiosError;
+          if (axiosError.response && axiosError.response.status === 404) {
+            setError("User not found.");
           } else {
             setError("Error");
           }
-          sessionStorage.clear();
+        } else {
+          setError("Error");
         }
+        //sessionStorage.clear();
       }
+      setIsLoading(false);
+
+    }
+
+    const fetchToken = async () => {
+      setIsLoading(true);
+        // Parse the code from the URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const authorizationCode = urlParams.get("code");
+
+        if (!authorizationCode) {
+          redirectToLogin();
+        } else {
+          // Exchange the code for an access token via backend
+          try {
+            const response = await exchangeCodeForToken(authorizationCode);
+            setResponse(response);
+
+            window.history.replaceState({}, document.title, "/");
+
+            const user = await authorize();
+            setUser(user);
+            const decodedToken: Token = jwtDecode(user.accessToken);
+            setRole(decodedToken!.role);
+          } catch (error) {
+            if (error instanceof Error) {
+              const axiosError = error as AxiosError;
+              if (axiosError.response && axiosError.response.status === 404) {
+                setError("User not found.");
+              } else {
+                setError("Error");
+              }
+            } else {
+              setError("Error");
+            }
+            sessionStorage.clear();
+          }
+        }
       setIsLoading(false);
     };
 
-    fetchToken();
+    devMode()
+
+    //fetchToken();
   }, []);
 
   const handleLogout = async () => {
@@ -106,6 +133,7 @@ const Login = () => {
 
   return (
     <>
+      <Navbar />
       {response && user && role === "student" && (
         <>
           <div className="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-96 m-4 px-4 py-5 border flex flex-col gap-2">

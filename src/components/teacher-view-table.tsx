@@ -13,8 +13,9 @@ import {
   RowData,
 } from '@tanstack/react-table';
 import { TableRow } from '../types/table-row';
-import { updateUser, getAll, exportCSV, importCSV } from '../services/user-service';
+import { updateUser, getAll, exportCSV, importCSV, deleteStudent, getVpnIds, addStudent, getStudent } from '../services/user-service';
 import { LoaderCircle } from "lucide-react";
+import { VpnId } from '../types/vpnid';
 
 declare module '@tanstack/react-table' {
   interface TableMeta<TData extends RowData> {
@@ -132,6 +133,7 @@ export default function TeacherTable({
   );
 
   const [data, setData] = useState<TableRow[]>([]);
+  const [vpnIds, setVpnIds] = useState<VpnId[]>([]);
   const [autoResetPageIndex, skipAutoResetPageIndex] = useSkipper();
   const [updatedRows, setUpdatedRows] = useState<{ row: number, updating: boolean }>({ row: 0, updating: false });
   const [newEmail, setNewEmail] = useState("");
@@ -140,6 +142,10 @@ export default function TeacherTable({
   const [showButtons, setShowButtons] = useState(false);
   const [updateExisting, setUpdateExisting] = useState(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [addStudentEmail, setAddStudentEmail] = useState("");
+  const [addStudentVpn, setAddStudentVpn] = useState("");
+  const [selectDisabled, setSelectDisabled] = useState<boolean>(true);
+  const [searchQuery, setSearchQuery] = useState<string[]>(["", "", "ASC"]);
   const fileRef = useRef<HTMLInputElement>(null);
   const handleFileClick = (update: boolean) => {
     setUpdateExisting(update);
@@ -153,7 +159,7 @@ export default function TeacherTable({
       const response = await importCSV(event.target.files[0], updateExisting);
       if (response.status === 200) {
         await timeout(2000)
-        const res = await getAll();
+        const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
         setData(res);
         getCsv();
         setUpdateExisting(true);
@@ -162,6 +168,22 @@ export default function TeacherTable({
       setIsLoading(false);
       setShowButtons(false);
     }
+  }
+
+  function updateStudent(oldData: { email: string, vpnid: string }, studentData: { email: string; vpnid: string; }) {
+    const updateStudent = async () => {
+      const index = data.findIndex(user => user.email === oldData.email && user.vpnid === oldData.vpnid)
+      if (index === -1) return;
+      const updatedData = [...data];
+      updatedData[index] = {
+        ...updatedData[index],
+        email: studentData.email,
+        vpnid: studentData.vpnid,
+      }
+      setData(updatedData);
+    };
+
+    updateStudent();
   }
 
   function getCsv() {
@@ -173,13 +195,30 @@ export default function TeacherTable({
         console.error(error);
       }
     };
-  
+
     getCSV();
   }
 
+  function getVpnids() {
+    const getVpnIDs = async () => {
+      try {
+        const vpnIds = await getVpnIds();
+        setVpnIds(vpnIds);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    getVpnIDs();
+  }
+
   useEffect(() => {
+    setIsLoading(true);
+    timeout(2000);
     setData(tableData);
-    getCsv()
+    getCsv();
+    getVpnids();
+    setIsLoading(false);
   }, [tableData])
 
   const table = useReactTable({
@@ -212,8 +251,8 @@ export default function TeacherTable({
   if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
-          <LoaderCircle className="animate-spin rounded-full h-32 w-32 text-primary-purple" />
-          {/* <h1 className='text-primary-purple'>Importing users, please wait...</h1> */}
+        <LoaderCircle className="animate-spin rounded-full h-32 w-32 text-primary-purple" />
+        {/* <h1 className='text-primary-purple'>Importing users, please wait...</h1> */}
       </div>
     );
   }
@@ -221,6 +260,43 @@ export default function TeacherTable({
   return (
     <div className='grid grid-cols-12 justify-between'>
       <div className="p-2 col-span-11">
+        <div className='h-2' />
+        <label htmlFor='addStudentEmail' className='mr-4'>Add a new student:</label>
+        <input
+          id='addStudentEmail'
+          type='email'
+          placeholder='e.g.: j.doe@fontys.nl'
+          value={(addStudentEmail)}
+          className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
+          onChange={e => setAddStudentEmail(e.target.value)}></input>
+        <select
+          className='w-16 ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+          onChange={e => { 
+            setAddStudentVpn(e.target.value)
+            setSelectDisabled(false)
+          }}
+        >
+          <option value={undefined} disabled selected={selectDisabled}></option>
+          {vpnIds.map((vpnid) => (
+            <option value={vpnid.id}>{vpnid.id}</option>
+          ))}
+        </select>
+        <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-2' onClick={async () => {
+          if (addStudentEmail.length > 0 && addStudentVpn.length > 0) {
+            const response = await addStudent(addStudentEmail, addStudentVpn);
+            if (response.status === 201) {
+              const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
+              setData(res);
+              setAddStudentEmail("")
+              setAddStudentVpn("")
+              setSelectDisabled(true)
+              alert("Added student successfully!");
+            }
+          }
+          else {
+            alert("Student details cannot be empty!")
+          }
+        }}>Add</button>
         <div className="h-2" />
         <table>
           <thead>
@@ -278,14 +354,15 @@ export default function TeacherTable({
                             {
                               updatedRows.row === Number(row.id) && updatedRows.updating ?
                                 (<>
-                                  <input
-                                    type='text'
-                                    value={newVpnId}
-                                    placeholder={row.original.vpnid}
-                                    className='w-9 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-0.5'
+                                  <select
+                                    value={newVpnId === "" ? row.original.vpnid : newVpnId}
+                                    className='w-12 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-0.5'
                                     onChange={e => setNewVpnId(e.target.value)}
                                   >
-                                  </input>
+                                    {vpnIds.map((vpnid) => (
+                                      <option value={vpnid.id}>{vpnid.id}</option>
+                                    ))}
+                                  </select>
                                 </>) : (<>{row.original.vpnid}</>)
                             }
                           </td>
@@ -383,8 +460,8 @@ export default function TeacherTable({
                             response = await updateUser(row.original.email, row.original.vpnid, row.original.email, row.original.vpnid)
                           }
                           if (response.status === 200) {
-                            const res = await getAll();
-                            setData(res);
+                            const res = await getStudent(newEmail || row.original.email, newVpnId || row.original.vpnid);
+                            updateStudent({ email: row.original.email, vpnid: row.original.vpnid },res[0]);
                             getCsv()
                             alert("User updated successfully!");
                           }
@@ -399,6 +476,18 @@ export default function TeacherTable({
                         }
                       }}
                     >{updatedRows.row === Number(row.id) && updatedRows.updating ? "Save" : "Edit"}</button>
+                    {!(updatedRows.row === Number(row.id) && updatedRows.updating) ? (<button
+                      className='bg-red-900 text-white rounded-md px-4 py-2 ml-1'
+                      onClick={async () => {
+                        const response = await deleteStudent(row.original.email);
+                        if (response.status === 200) {
+                          const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
+                          setData(res);
+                          alert("Success deleting student!");
+                        }
+                      }}>
+                      Delete
+                    </button>) : (<></>)}
                     {updatedRows.row === Number(row.id) && updatedRows.updating ? (<>
                       <button
                         className=' bg-red-900 text-white rounded-md px-4 py-2 ml-1'
@@ -528,7 +617,7 @@ export default function TeacherTable({
           </a>
         )}
         <br></br>
-        <RunScriptsButton/>
+        <RunScriptsButton />
       </div>
     </div>
   )

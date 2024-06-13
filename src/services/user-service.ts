@@ -1,11 +1,12 @@
 import axios from "axios";
 import { TableRow } from "../types/table-row";
 import { TeacherTableRow } from "../types/teacher-table-row";
+import { VpnId } from "../types/vpnid";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export async function getAll(): Promise<TableRow[]> {
-  const response = await axios.get<TableRow[]>(`${API_URL}teacher/main`,
+export async function getAll(query: string, filter: string, order: string): Promise<TableRow[]> {
+  const response = await axios.get<TableRow[]>(`${API_URL}teacher/main/${query}/${filter}/${order}`,
     {
       headers: {
         Accept: "application/json",
@@ -129,4 +130,48 @@ export async function addTeacher(email: string) {
   )
   return response;
 }
+
+export async function addStudent(email: string, vpnId: string) {
+  const response = await axios.post(`${API_URL}teacher/student`,
+    { email: email, vpnId: vpnId },
+    {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("Access_token")}`
+      }
+    }
+  )
+  return response;
+}
+
+export async function getStudent(email: string, vpnid: string) {
+  const response = await axios.get(`${API_URL}teacher/student/${email}/${vpnid}`,
+    {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("Access_token")}`
+      }
+    }
+  )
+  return response.data;
+}
+
+export async function deleteStudent(email: string) {
+  const response = await axios.delete(`${API_URL}teacher/student/${email}`,
+  {
+    headers: {
+      Authorization: `Bearer ${sessionStorage.getItem("Access_token")}`
+    }
+  })
+  return response;
+}
+
+export async function getVpnIds(): Promise<VpnId[]> {
+  const response = await axios.get<VpnId[]>(`${API_URL}teacher/vpnids`,
+  {
+    headers: {
+      Authorization: `Bearer ${sessionStorage.getItem("Access_token")}`
+    }
+  });
+  return response.data;
+}
+
 

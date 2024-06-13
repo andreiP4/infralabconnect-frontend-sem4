@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAllTeachers } from "../services/user-service";
-import  TeachersTable  from "../components/teachers-table";
+import TeachersTable from "../components/teachers-table";
 import { TeacherTableRow } from "../types/teacher-table-row";
+import Navbar from "../components/navbar";
 
 export default function TeachersPage() {
   const [data, setData] = useState<TeacherTableRow[]>([]);
@@ -15,5 +16,10 @@ export default function TeachersPage() {
     fetchData();
   }, []);
 
-  return <TeachersTable tableData = {data}/>;
+  return (
+    <>
+      <Navbar />
+      <TeachersTable tableData={data} />
+    </>
+  );
 }

@@ -8,7 +8,7 @@ export default function TeacherPage() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const response = await getAll();
+      const response = await getAll("", "", "ASC");
       setData(response);
     };
 

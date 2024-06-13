@@ -1,5 +1,5 @@
 export type TableRow = {
-    row: string;
+    row_no: string;
     email: string;
     vpnid: string;
     certificateAuthority: string;
@@ -14,5 +14,4 @@ export type TableRow = {
     localPort: string;
     type: string;
     privateKey: string;
-    
 }
