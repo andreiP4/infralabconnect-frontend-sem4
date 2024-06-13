@@ -7,7 +7,6 @@ build-frontend:
   script:
     - npm install
     - npm run build
-    - chown -R $(whoami):$(whoami) dist/ node_modules/
   artifacts:
     paths:
       - dist/
