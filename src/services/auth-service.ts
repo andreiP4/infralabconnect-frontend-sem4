@@ -34,7 +34,7 @@ export function redirectToLogin() {
   authorizationUrl.searchParams.append("client_id", CLIENT_ID);
   authorizationUrl.searchParams.append("redirect_uri", REDIRECT_URI);
 
-  console.log(CLIENT_ID, REDIRECT_URI);
+  alert(`${CLIENT_ID}, ${REDIRECT_URI}`);
 
   authorizationUrl.searchParams.append("scope", "fhict fhict_personal openid");
   authorizationUrl.searchParams.append("response_type", "code");
