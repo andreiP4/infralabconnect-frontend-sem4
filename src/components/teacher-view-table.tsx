@@ -145,7 +145,8 @@ export default function TeacherTable({
   const [addStudentEmail, setAddStudentEmail] = useState("");
   const [addStudentVpn, setAddStudentVpn] = useState("");
   const [selectDisabled, setSelectDisabled] = useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = useState<string[]>(['""', '""', "ASC"]);
+  const [selectFirst, setSelectFirst] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string[]>(['""', 'vpnid', "ASC"]);
   const fileRef = useRef<HTMLInputElement>(null);
   const handleFileClick = (update: boolean) => {
     setUpdateExisting(update);
@@ -214,7 +215,7 @@ export default function TeacherTable({
 
   useEffect(() => {
     setIsLoading(true);
-    setSearchQuery(['""', '""', "ASC"])
+    setSearchQuery(['""', 'vpnid', "ASC"])
     timeout(2000);
     setData(tableData);
     getCsv();
@@ -299,6 +300,58 @@ export default function TeacherTable({
           }
         }}>Add</button>
         <div className="h-2" />
+        <input
+        type='text'
+        placeholder='Search...'
+        value={searchQuery[0] === '""' ? '' : searchQuery[0]}
+        className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
+        onChange={async (e) => {
+          console.log(e.target.value)
+          setSearchQuery([e.target.value.length === 0 ? '""' : e.target.value, searchQuery[1], searchQuery[2]])
+          if (e.target.value.length === 0) {
+            const res = await getAll('""', searchQuery[1], searchQuery[2])
+            setData(res)
+          }
+          else {
+            const res = await getAll(e.target.value, searchQuery[1], searchQuery[2])
+            setData(res)
+          }
+        }}
+        >
+        </input>
+        <select
+        className='w-16 ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+        onChange={async (e) => { 
+          setSearchQuery([searchQuery[0], e.target.value, searchQuery[2]])
+          const res = await getAll(searchQuery[0], e.target.value, searchQuery[2])
+          setData(res)
+        }}
+        >
+          <option value={"vpnid"} selected={selectFirst}>VPN ID</option>
+          <option value={"email"}>Email</option>
+        </select>
+        <select
+        className='w-16 ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+        onChange={async (e) => { 
+          setSearchQuery([searchQuery[0], searchQuery[1], e.target.value])
+          const res = await getAll(searchQuery[0], searchQuery[1], e.target.value)
+          setData(res)
+        }}
+        >
+          <option value={"ASC"} selected={selectFirst}>Ascending</option>
+          <option value={"DESC"}>Descending</option>
+        </select>
+        <button
+        onClick={async () => { 
+          setSelectFirst(true);
+          setSearchQuery(['""', 'vpnid', 'ASC'])
+          const res = await getAll('""', 'vpnid', 'ASC')
+          setData(res)
+        }}
+        className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md hover:cursor-pointer text-nowrap">
+          Clear filters
+        </button>
+        <div className='h-2'/>
         <table>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
