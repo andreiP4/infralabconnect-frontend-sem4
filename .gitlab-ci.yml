@@ -20,6 +20,7 @@ deploy-frontend:
     - sudo rm -rf /var/www/html/dist/index.html 
     - sudo rm -rf /var/www/html/dist/logo.png
     - sudo mv dist/* /var/www/html/dist/
+    - sudo systemctl restart apache2
 
   environment:
     name: production
