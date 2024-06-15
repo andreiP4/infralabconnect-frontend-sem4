@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, ChangeEvent } from 'react';
 import RunScriptsButton from "./run-scripts-button";
-// import { useReducer } from 'react';
 import {
   Column,
   Table,
@@ -139,7 +138,6 @@ export default function TeacherTable({
   const [newEmail, setNewEmail] = useState("");
   const [newVpnId, setNewVpnId] = useState("");
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
-  const [showButtons, setShowButtons] = useState(false);
   const [updateExisting, setUpdateExisting] = useState(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [addStudentEmail, setAddStudentEmail] = useState("");
@@ -148,12 +146,14 @@ export default function TeacherTable({
   const [selectFirst, setSelectFirst] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string[]>(['""', 'vpnid', "ASC"]);
   const fileRef = useRef<HTMLInputElement>(null);
+
   const handleFileClick = (update: boolean) => {
     setUpdateExisting(update);
     if (fileRef.current) {
       fileRef.current.click();
     }
   }
+
   const fileInput = async (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files !== null) {
       setIsLoading(true);
@@ -167,7 +167,6 @@ export default function TeacherTable({
         //alert("Success updating table!");
       }
       setIsLoading(false);
-      setShowButtons(false);
     }
   }
 
@@ -260,98 +259,97 @@ export default function TeacherTable({
   }
 
   return (
-    <div className='grid grid-cols-12 justify-between'>
-      <div className="p-2 col-span-11">
-        <div className='h-2' />
-        <label htmlFor='addStudentEmail' className='mr-4'>Add a new student:</label>
-        <input
-          id='addStudentEmail'
-          type='email'
-          placeholder='e.g.: j.doe@fontys.nl'
-          value={(addStudentEmail)}
-          className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
-          onChange={e => setAddStudentEmail(e.target.value)}></input>
-        <select
-          className='w-16 ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
-          onChange={e => { 
-            setAddStudentVpn(e.target.value)
-            setSelectDisabled(false)
-          }}
-        >
-          <option value={undefined} disabled selected={selectDisabled}></option>
-          {vpnIds.map((vpnid) => (
-            <option value={vpnid.id}>{vpnid.id}</option>
-          ))}
-        </select>
-        <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-2' onClick={async () => {
-          if (addStudentEmail.length > 0 && addStudentVpn.length > 0) {
-            const response = await addStudent(addStudentEmail, addStudentVpn);
-            if (response.status === 201) {
-              const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
-              setData(res);
-              setAddStudentEmail("")
-              setAddStudentVpn("")
-              setSelectDisabled(true)
-              alert("Added student successfully!");
-            }
-          }
-          else {
-            alert("Student details cannot be empty!")
-          }
-        }}>Add</button>
-        <div className="h-2" />
-        <input
-        type='text'
-        placeholder='Search...'
-        value={searchQuery[0] === '""' ? '' : searchQuery[0]}
-        className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
-        onChange={async (e) => {
-          console.log(e.target.value)
-          setSearchQuery([e.target.value.length === 0 ? '""' : e.target.value, searchQuery[1], searchQuery[2]])
-          if (e.target.value.length === 0) {
-            const res = await getAll('""', searchQuery[1], searchQuery[2])
-            setData(res)
-          }
-          else {
-            const res = await getAll(e.target.value, searchQuery[1], searchQuery[2])
-            setData(res)
-          }
-        }}
-        >
-        </input>
-        <select
-        className='w-16 ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
-        onChange={async (e) => { 
-          setSearchQuery([searchQuery[0], e.target.value, searchQuery[2]])
-          const res = await getAll(searchQuery[0], e.target.value, searchQuery[2])
-          setData(res)
-        }}
-        >
-          <option value={"vpnid"} selected={selectFirst}>VPN ID</option>
-          <option value={"email"}>Email</option>
-        </select>
-        <select
-        className='w-16 ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
-        onChange={async (e) => { 
-          setSearchQuery([searchQuery[0], searchQuery[1], e.target.value])
-          const res = await getAll(searchQuery[0], searchQuery[1], e.target.value)
-          setData(res)
-        }}
-        >
-          <option value={"ASC"} selected={selectFirst}>Ascending</option>
-          <option value={"DESC"}>Descending</option>
-        </select>
-        <button
-        onClick={async () => { 
-          setSelectFirst(true);
-          setSearchQuery(['""', 'vpnid', 'ASC'])
-          const res = await getAll('""', 'vpnid', 'ASC')
-          setData(res)
-        }}
-        className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md hover:cursor-pointer text-nowrap">
-          Clear filters
-        </button>
-        <div className='h-2'/>
+    <div className='flex flex-col items-center'>
+      {/* search bar + import export*/}
+      <div className='p-2 mt-2'>
+        <div className='flex justify-between'>
+          <div className="flex space-x-2">
+            <input
+            type='text'
+            placeholder='Search...'
+            value={searchQuery[0] === '""' ? '' : searchQuery[0]}
+            className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem] mr-2'
+            onChange={async (e) => {
+              console.log(e.target.value)
+              setSearchQuery([e.target.value.length === 0 ? '""' : e.target.value, searchQuery[1], searchQuery[2]])
+              if (e.target.value.length === 0) {
+                const res = await getAll('""', searchQuery[1], searchQuery[2])
+                setData(res)
+              }
+              else {
+                const res = await getAll(e.target.value, searchQuery[1], searchQuery[2])
+                setData(res)
+              }
+            }}
+            >
+            </input>
+            <p className='text-nowrap'>Filter by:</p>
+            <select
+            className='w-fit ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+            onChange={async (e) => { 
+              const filter = e.target.value.split(',');
+              setSearchQuery([searchQuery[0], filter[0], filter[1]])
+              const res = await getAll(searchQuery[0], filter[0], filter[1])
+              setData(res)
+            }}
+            >
+              <option value={"vpnid,ASC"} selected={selectFirst}>VPN ID - Ascending</option>
+              <option value={"vpnid,DESC"}>VPN ID - Descending</option>
+              <option value={"email,ASC"}>Email - Ascending</option>
+              <option value={"email,DESC"}>Email - Descending</option>
+            </select>
+            <button
+            onClick={async () => { 
+              setSelectFirst(true);
+              setSearchQuery(['""', 'vpnid', 'ASC'])
+              const res = await getAll('""', 'vpnid', 'ASC')
+              setData(res)
+            }}
+            className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-1.5 rounded-md hover:cursor-pointer text-nowrap ml-2">
+              Clear filters
+            </button>
+          </div>
+          <div className="flex space-x-2">
+            <input
+              type='file'
+              accept='.csv'
+              ref={fileRef}
+              className='hidden'
+              onChange={(event) => {
+                fileInput(event);
+                event.target.value = "";
+              }}
+            >
+            </input>
+            <button
+              type='button'
+              onClick={() => handleFileClick(true)}
+              className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-1.5 rounded-md hover:cursor-pointer text-nowrap ml-2"
+              >
+              Update rows
+            </button>
+            <button
+              type='button'
+              onClick={() => handleFileClick(false)}
+              className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-1.5 rounded-md hover:cursor-pointer text-nowrap ml-2"
+              >
+              Overwrite rows
+            </button>
+            {fileUrl && (
+              <a
+                href={fileUrl}
+                download="users_export.csv"
+                className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-1.5 rounded-md hover:cursor-pointer text-nowrap ml-2"
+              >
+                Export CSV file
+              </a>
+            )}
+            <RunScriptsButton />
+          </div>
+        </div>
+      </div>
+      {/* table */}
+      <div className='p-2 mt-4'>
         <table>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -558,7 +556,9 @@ export default function TeacherTable({
             })}
           </tbody>
         </table>
-        <div className="h-2" />
+      </div>
+      {/* table controls */}
+      <div className='p-2 '>
         <div className="flex items-center gap-2">
           <button
             className="border rounded p-1"
@@ -623,56 +623,49 @@ export default function TeacherTable({
           </select>
         </div>
       </div>
-      <div className="p-2">
-        <div className="h-2" />
+      {/* add student */}
+      <div className='p-2 mt-4 mb-4'>
+        <p className='text-2xl mb-2'>Add a new student</p>
+        <label htmlFor='addStudentEmail' className='mr-2'>Email address:</label>
         <input
-          type='file'
-          accept='.csv'
-          ref={fileRef}
-          className='hidden'
-          onChange={(event) => {
-            fileInput(event);
-            event.target.value = "";
+          id='addStudentEmail'
+          type='email'
+          placeholder='e.g.: j.doe@student.fontys.nl'
+          value={(addStudentEmail)}
+          className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
+          onChange={e => setAddStudentEmail(e.target.value)}></input>
+        <label htmlFor='addStudentVpnId' className='mr-2 ml-2'>VPN ID:</label>
+        <select
+          id='addStudentVpnId'
+          className='w-16 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
+          onChange={e => { 
+            setAddStudentVpn(e.target.value)
+            setSelectDisabled(false)
           }}
         >
-        </input>
-        <button
-          type='button'
-          onClick={() => setShowButtons(!showButtons)}
-          className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md hover:cursor-pointer text-nowrap">
-          Import CSV file
-        </button>
-        <br></br>
-        <div
-          hidden={!showButtons}>
-          <div className='inline-grid -mb-2'>
-            <button
-              type='button'
-              onClick={() => handleFileClick(true)}
-              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md mb-2 mt-2 hover:cursor-pointer'>
-              Update rows
-            </button>
-            <button
-              type='button'
-              onClick={() => handleFileClick(false)}
-              className='text-white bg-slate-700 hover:bg-slate-800 px-3 py-2 rounded-md hover:cursor-pointer'>
-              Overwrite rows
-            </button>
-          </div>
-        </div>
-        <br></br>
-        {fileUrl && (
-          <a
-            href={fileUrl}
-            download="users_export.csv"
-            className="text-white bg-primary-purple hover:bg-primary-purple-dark px-3 py-2 rounded-md hover:cursor-pointer text-nowrap"
-          >
-            Export CSV file
-          </a>
-        )}
-        <br></br>
-        <RunScriptsButton />
+          <option value={undefined} disabled selected={selectDisabled}></option>
+          {vpnIds.map((vpnid) => (
+            <option value={vpnid.id}>{vpnid.id}</option>
+          ))}
+        </select>
+        <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-2' onClick={async () => {
+          if (addStudentEmail.length > 0 && addStudentVpn.length > 0) {
+            const response = await addStudent(addStudentEmail, addStudentVpn);
+            if (response.status === 201) {
+              const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
+              setData(res);
+              setAddStudentEmail("")
+              setAddStudentVpn("")
+              setSelectDisabled(true)
+              alert("Added student successfully!");
+            }
+          }
+          else {
+            alert("Student details cannot be empty!")
+          }
+        }}>Add</button>
       </div>
+
     </div>
   )
 }

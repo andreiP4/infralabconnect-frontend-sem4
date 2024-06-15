@@ -111,10 +111,34 @@ export default function TeachersTable({
   });
 
   return (
-    <div className='grid grid-cols-3'>
-      <div className="p-2 col-span-2">
-        <div className="h-2" />
-        <table>
+    <div className='flex flex-col items-center'>
+      <div className='items-center mt-2'>
+        <p className='text-2xl text-nowrap text-center mb-2'>Add a new teacher</p>
+        <label htmlFor='addTeacher' className='mr-4'>Email:</label>
+        <input 
+        id='addTeacher' 
+        type='email' 
+        placeholder='e.g.: j.doe@fontys.nl' 
+        value={(addTeacherEmail)}
+        className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
+        onChange={e => setAddTeacherEmail(e.target.value)}></input>
+        <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-4' onClick={async () => {
+          if (addTeacherEmail.length > 0) {
+            const response = await addTeacher(addTeacherEmail);
+            if (response.status === 201) {
+              const res = await getAllTeachers();
+              setData(res);
+              setAddTeacherEmail("")
+              alert("Added teacher successfully!");
+            }
+          }
+          else {
+            alert("Teacher email cannot be empty!")
+          }
+        }}>Add</button>
+      </div>
+
+        <table className='mt-4'>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
               <tr key={headerGroup.id}>
@@ -222,8 +246,8 @@ export default function TeachersTable({
             })}
           </tbody>
         </table>
-        <div className="h-2" />
-        <div className="flex items-center gap-2">
+        
+        <div className="flex items-center mt-4 gap-2">
           <button
             className="border rounded p-1"
             onClick={() => table.setPageIndex(0)}
@@ -286,32 +310,8 @@ export default function TeachersTable({
             ))}
           </select>
         </div>
-      </div>
-      <div className="p-2">
-        <div className="h-2" />
-        <label htmlFor='addTeacher' className='mr-4'>Add a teacher's email address:</label>
-        <input 
-        id='addTeacher' 
-        type='email' 
-        placeholder='e.g.: j.doe@fontys.nl' 
-        value={(addTeacherEmail)}
-        className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
-        onChange={e => setAddTeacherEmail(e.target.value)}></input>
-        <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-4' onClick={async () => {
-          if (addTeacherEmail.length > 0) {
-            const response = await addTeacher(addTeacherEmail);
-            if (response.status === 201) {
-              const res = await getAllTeachers();
-              setData(res);
-              setAddTeacherEmail("")
-              alert("Added teacher successfully!");
-            }
-          }
-          else {
-            alert("Teacher email cannot be empty!")
-          }
-        }}>Add</button>
-      </div>
+
+      
     </div>
   )
 }
