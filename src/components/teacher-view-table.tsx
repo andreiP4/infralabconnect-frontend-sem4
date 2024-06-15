@@ -625,7 +625,7 @@ export default function TeacherTable({
       </div>
       {/* add student */}
       <div className='p-2 mt-4 mb-4'>
-        <p className='text-2xl mb-2'>Add a new student</p>
+        <p className='text-2xl mb-2 text-center'>Add a new student</p>
         <label htmlFor='addStudentEmail' className='mr-2'>Email address:</label>
         <input
           id='addStudentEmail'
