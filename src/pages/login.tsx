@@ -14,6 +14,8 @@ import { Token } from "../types/token";
 import TeacherPage from "./teacher-view-page";
 import Navbar from "../components/navbar";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const Login = () => {
   const [response, setResponse] = useState<TokenResponse | null>(null);
   const [user, setUser] = useState<any | null>(null); // TODO: replace with proper user type
@@ -23,6 +25,31 @@ const Login = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const devMode = async () => {
+      setIsLoading(true);
+
+      try {
+        //const user = await authorize();
+        setUser("user");
+        //const decodedToken: Token = jwtDecode(user.accessToken);
+        setRole("teacher");
+      } catch (error) {
+        if (error instanceof Error) {
+          const axiosError = error as AxiosError;
+          if (axiosError.response && axiosError.response.status === 404) {
+            setError("User not found.");
+          } else {
+            setError("Error");
+          }
+        } else {
+          setError("Error");
+        }
+        //sessionStorage.clear();
+      }
+      setIsLoading(false);
+
+    }
+    
     const fetchToken = async () => {
       setIsLoading(true);
       // Parse the code from the URL
@@ -60,7 +87,12 @@ const Login = () => {
       setIsLoading(false);
     };
 
-    fetchToken();
+    if (API_URL === '/api/') {
+      fetchToken();
+    }
+    else {
+      devMode();
+    }
   }, []);
 
   const handleLogout = async () => {
