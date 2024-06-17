@@ -122,7 +122,7 @@ export default function TeachersTable({
         value={(addTeacherEmail)}
         className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem]'
         onChange={e => setAddTeacherEmail(e.target.value)}></input>
-        <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-4' onClick={async () => {
+        <button type='button' className='bg-primary-purple hover:bg-primary-purple-dark text-white rounded-md px-4 py-2 ml-4' onClick={async () => {
           if (addTeacherEmail.length > 0) {
             const response = await addTeacher(addTeacherEmail);
             if (response.status === 201) {
@@ -192,7 +192,7 @@ export default function TeachersTable({
                   })}
                   <td>
                     <button
-                      className='bg-primary-purple text-white rounded-md px-4 py-2 ml-1'
+                      className='bg-primary-purple hover:bg-primary-purple-dark text-white rounded-md px-4 py-2 ml-1'
                       onClick={async () => {
                         if (updatedRows.row === Number(row.id) && updatedRows.updating === true) {
                           var response;
@@ -219,27 +219,25 @@ export default function TeachersTable({
                         }
                       }}
                     >{updatedRows.row === Number(row.id) && updatedRows.updating ? "Save" : "Edit"}</button>
-                    {!(updatedRows.row === Number(row.id) && updatedRows.updating) ? (<button
-                      className='bg-red-900 text-white rounded-md px-4 py-2 ml-1'
+                    <button
+                      className='bg-red-900 hover:bg-danger-dark text-white rounded-md px-4 py-2 ml-1'
                       onClick={async () => {
-                        const response = await deleteTeacher(row.original.email);
-                        if (response.status === 200) {
-                          const res = await getAllTeachers();
-                          setData(res);
-                          alert("Success deleting teacher!");
+                        if (!(updatedRows.row === Number(row.id) && updatedRows.updating)) {
+                          const response = await deleteTeacher(row.original.email);
+                          if (response.status === 200) {
+                            const res = await getAllTeachers();
+                            setData(res);
+                            alert("Success deleting teacher!");
+                          }
                         }
-                      }}>
-                      Delete
-                    </button>) : (<></>)}
-                    {updatedRows.row === Number(row.id) && updatedRows.updating ? (<>
-                      <button
-                        className=' bg-red-900 text-white rounded-md px-4 py-2 ml-1'
-                        onClick={() => {
+                        else {
                           setUpdatedRows({ row: 0, updating: false })
                           setNewEmail("");
-                        }}
-                      >Cancel</button>
-                    </>) : (<></>)}
+                        }
+                        
+                      }}>
+                      {updatedRows.row === Number(row.id) && updatedRows.updating ? "Cancel" : "Delete"}
+                    </button>
                   </td>
                 </tr>
               )

@@ -6,6 +6,7 @@ export default {
       colors: {
         "primary-purple": "#663366",
         "primary-purple-dark": "#552B55",
+        "danger-dark": "#4c1111"
       },
     },
   },

@@ -145,6 +145,7 @@ export default function TeacherTable({
   const [selectDisabled, setSelectDisabled] = useState<boolean>(true);
   const [selectFirst, setSelectFirst] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string[]>(['""', 'vpnid', "ASC"]);
+  const [expanded, setExpanded] = useState<{row: number, expanded: boolean}>({row: 0, expanded: false});
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFileClick = (update: boolean) => {
@@ -262,13 +263,13 @@ export default function TeacherTable({
     <div className='flex flex-col items-center'>
       {/* search bar + import export*/}
       <div className='p-2 mt-2'>
-        <div className='flex justify-between'>
-          <div className="flex space-x-2">
+        <div className='xl:flex justify-between'>
+          <div className="flex space-x-2 max-xl:justify-center">
             <input
             type='text'
-            placeholder='Search...'
+            placeholder='Search for a student...'
             value={searchQuery[0] === '""' ? '' : searchQuery[0]}
-            className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem] mr-2'
+            className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem] mr-1'
             onChange={async (e) => {
               console.log(e.target.value)
               setSearchQuery([e.target.value.length === 0 ? '""' : e.target.value, searchQuery[1], searchQuery[2]])
@@ -283,7 +284,7 @@ export default function TeacherTable({
             }}
             >
             </input>
-            <p className='text-nowrap'>Filter by:</p>
+            <p className='text-nowrap py-2'>Filter by:</p>
             <select
             className='w-fit ml-2 border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1'
             onChange={async (e) => { 
@@ -309,7 +310,7 @@ export default function TeacherTable({
               Clear filters
             </button>
           </div>
-          <div className="flex space-x-2">
+          <div className="flex space-x-2 max-xl:mt-2 max-xl:justify-center">
             <input
               type='file'
               accept='.csv'
@@ -354,9 +355,12 @@ export default function TeacherTable({
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
               <tr key={headerGroup.id}>
+                <th></th>
                 {headerGroup.headers.map(header => {
                   return (
-                    <th key={header.id} colSpan={header.colSpan}>
+                    <th key={header.id} colSpan={header.colSpan}
+                    className={header.id === 'Certificate Authority' || header.id === 'Certificate' || header.id === 'TLS' || header.id === 'Private Key' || header.id === 'Data Ciphers' ? 'max-2xl:hidden' : header.id === 'Email' || header.id === 'VPN ID' ? '' : header.id === 'Data Ciphers Fallback' ? 'max-[1700px]:hidden' : 'max-xl:hidden'}
+                    >
                       {header.isPlaceholder ? null : (
                         <div>
                           {flexRender(
@@ -380,11 +384,23 @@ export default function TeacherTable({
             {table.getRowModel().rows.map(row => {
               return (
                 <tr key={row.id}>
+                  <td className='text-black px-2 py-1 whitespace-nowrap border truncate max-w-[18rem] hover:cursor-pointer'
+                  onClick={() => {
+                    if (Number(row.id) === expanded.row) {
+                      setExpanded({ row: Number(row.id), expanded: !expanded.expanded });
+                    }
+                    else {
+                      setExpanded({ row: Number(row.id), expanded: true });
+                    }
+                  }}
+                  >
+                    {expanded.expanded && expanded.row === Number(row.id) ? "v" : ">"}
+                  </td>
                   {row.getVisibleCells().map(cell => {
                     switch (cell.column.columnDef.header) {
                       case 'Email':
                         return (
-                          <td key={cell.id} className='text-black px-2 py-1 whitespace-nowrap border truncate max-w-[18rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[18rem] ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {
                               updatedRows.row === Number(row.id) && updatedRows.updating ?
                                 (<>
@@ -421,73 +437,73 @@ export default function TeacherTable({
                         );
                       case 'Certificate Authority':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-2xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.certificateAuthority}
                           </td>
                         );
                       case 'Certificate':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-2xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.certificate}
                           </td>
                         );
                       case 'Description':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[9rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[9rem] max-xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.description}
                           </td>
                         );
                       case 'Data Ciphers':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-2xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.dataCiphers}
                           </td>
                         );
                       case 'TLS':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-2xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.tlsStaticKey}
                           </td>
                         );
                       case 'Data Ciphers Fallback':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-[1700px]:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.dataCiphersFallback}
                           </td>
                         );
                       case 'Digest':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.digest}
                           </td>
                         );
                       case 'Dev Mode':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.devMode}
                           </td>
                         );
                       case 'Protocol':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.protocol}
                           </td>
                         );
                       case 'Local Port':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.localPort}
                           </td>
                         );
                       case 'Type':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.type}
                           </td>
                         );
                       case 'Private Key':
                         return (
-                          <td key={cell.id} className='text-black px-4 py-2 whitespace-nowrap border truncate max-w-[6rem] '>
+                          <td key={cell.id} className={`text-black px-2 py-1 whitespace-nowrap border truncate max-w-[6rem] max-2xl:hidden ${expanded.row === Number(row.id) && expanded.expanded ? 'text-wrap' : ''}`}>
                             {row.original.privateKey}
                           </td>
                         );
@@ -495,7 +511,7 @@ export default function TeacherTable({
                   })}
                   <td>
                     <button
-                      className='bg-primary-purple text-white rounded-md px-4 py-2 ml-1'
+                      className='bg-primary-purple hover:bg-primary-purple-dark text-white rounded-md px-4 py-2 ml-1'
                       onClick={async () => {
                         if (updatedRows.row === Number(row.id) && updatedRows.updating === true) {
                           var response;
@@ -528,28 +544,25 @@ export default function TeacherTable({
                         }
                       }}
                     >{updatedRows.row === Number(row.id) && updatedRows.updating ? "Save" : "Edit"}</button>
-                    {!(updatedRows.row === Number(row.id) && updatedRows.updating) ? (<button
-                      className='bg-red-900 text-white rounded-md px-4 py-2 ml-1'
+                    <button
+                      className='bg-red-900 hover:bg-danger-dark text-white rounded-md px-4 py-2 ml-1'
                       onClick={async () => {
-                        const response = await deleteStudent(row.original.email);
-                        if (response.status === 200) {
-                          const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
-                          setData(res);
-                          alert("Success deleting student!");
+                        if (!(updatedRows.row === Number(row.id) && updatedRows.updating)) {
+                          const response = await deleteStudent(row.original.email);
+                          if (response.status === 200) {
+                            const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
+                            setData(res);
+                            alert("Success deleting student!");
+                          }
                         }
-                      }}>
-                      Delete
-                    </button>) : (<></>)}
-                    {updatedRows.row === Number(row.id) && updatedRows.updating ? (<>
-                      <button
-                        className=' bg-red-900 text-white rounded-md px-4 py-2 ml-1'
-                        onClick={() => {
+                        else {
                           setUpdatedRows({ row: 0, updating: false })
                           setNewEmail("");
                           setNewVpnId("");
-                        }}
-                      >Cancel</button>
-                    </>) : (<></>)}
+                        }
+                      }}>
+                      {updatedRows.row === Number(row.id) && updatedRows.updating ? "Cancel" : "Delete"}
+                    </button>
                   </td>
                 </tr>
               )
@@ -648,7 +661,7 @@ export default function TeacherTable({
             <option value={vpnid.id}>{vpnid.id}</option>
           ))}
         </select>
-        <button type='button' className='bg-primary-purple text-white rounded-md px-4 py-2 ml-2' onClick={async () => {
+        <button type='button' className='bg-primary-purple hover:bg-primary-purple-dark text-white rounded-md px-4 py-2 ml-2' onClick={async () => {
           if (addStudentEmail.length > 0 && addStudentVpn.length > 0) {
             const response = await addStudent(addStudentEmail, addStudentVpn);
             if (response.status === 201) {
@@ -665,7 +678,6 @@ export default function TeacherTable({
           }
         }}>Add</button>
       </div>
-
     </div>
   )
 }
