@@ -8,7 +8,7 @@ const useRunScripts = () => {
   const runScripts = async () => {
     setIsPending(true);
     try {
-      const response = await axios.get(
+      await axios.get(
         `${import.meta.env.VITE_API_URL}teacher/run-scripts`,
         {
           headers: {
