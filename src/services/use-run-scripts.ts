@@ -16,7 +16,6 @@ const useRunScripts = () => {
           },
         }
       );
-      console.log(response.data);
     } catch (error) {
       console.error(error);
       setError(error as Error);

@@ -11,6 +11,8 @@ import {
   flexRender,
   RowData,
 } from '@tanstack/react-table';
+import { ToastContainer, toast } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 import { TeacherTableRow } from '../types/teacher-table-row';
 import { addTeacher, updateTeacher, deleteTeacher, getAllTeachers } from '../services/user-service';
 
@@ -129,15 +131,19 @@ export default function TeachersTable({
               const res = await getAllTeachers();
               setData(res);
               setAddTeacherEmail("")
-              alert("Added teacher successfully!");
+              toast.success("Added teacher successfully!");
+            }
+            else {
+              setAddTeacherEmail("")
+              toast.success("Error adding teacher");
             }
           }
           else {
-            alert("Teacher email cannot be empty!")
+            toast.warn("Teacher email cannot be empty!")
           }
         }}>Add</button>
       </div>
-
+        {data.length > 0 ? (
         <table className='mt-4'>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -208,7 +214,10 @@ export default function TeachersTable({
                           if (response.status === 200) {
                             const res = await getAllTeachers();
                             setData(res);
-                            alert("Success updating teacher!");
+                            toast.success("Success updating teacher!");
+                          }
+                          else {
+                            toast.error("Error updating teacher");
                           }
                           setUpdatedRows({ row: Number(row.id), updating: false })
                           setNewEmail("");
@@ -227,7 +236,10 @@ export default function TeachersTable({
                           if (response.status === 200) {
                             const res = await getAllTeachers();
                             setData(res);
-                            alert("Success deleting teacher!");
+                            toast.success("Success deleting teacher!");
+                          }
+                          else {
+                            toast.error("Error deleting teacher");
                           }
                         }
                         else {
@@ -244,7 +256,10 @@ export default function TeachersTable({
             })}
           </tbody>
         </table>
-        
+        ) : (
+          <p className='text-3xl text-center mt-4'>No results.</p>
+        )}
+        {data.length > 0 && (
         <div className="flex items-center mt-4 gap-2">
           <button
             className="border rounded p-1"
@@ -308,8 +323,9 @@ export default function TeachersTable({
             ))}
           </select>
         </div>
+        )}
 
-      
+        <ToastContainer limit={5} autoClose={5000} style={{ marginTop: '3%' }}/>
     </div>
   )
 }

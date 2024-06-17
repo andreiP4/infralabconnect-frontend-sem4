@@ -3,6 +3,8 @@ import { getFile } from "../services/user-service";
 import FilePreviewModal from "./preview-file-modal";
 import openvpnLogo from "../assets/openvpn-logo.png";
 import { jwtDecode } from "jwt-decode";
+import { ToastContainer, toast } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 
 export default function ConfigFileCard() {
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
@@ -18,6 +20,7 @@ export default function ConfigFileCard() {
         const fileUrl = await getFile(email);
         if (fileUrl) setFileUrl(fileUrl);
       } catch (error) {
+        toast.error("Error retrieving .ovpn file")
         console.error(error);
       }
     };
@@ -34,6 +37,7 @@ export default function ConfigFileCard() {
         setFileContent(text);
         setShowModal(true);
       } catch (error) {
+        toast.error("Error retrieving .ovpn file")
         console.error("Error fetching file content:", error);
       }
     }
@@ -78,6 +82,7 @@ export default function ConfigFileCard() {
         showModal={showModal}
         onClose={() => setShowModal(false)}
       />
+      <ToastContainer limit={5} autoClose={5000} style={{ marginTop: '3%'}} />
     </>
   );
 }

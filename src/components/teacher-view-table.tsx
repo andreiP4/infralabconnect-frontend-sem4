@@ -11,6 +11,8 @@ import {
   flexRender,
   RowData,
 } from '@tanstack/react-table';
+import { ToastContainer, toast } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 import { TableRow } from '../types/table-row';
 import { updateUser, getAll, exportCSV, importCSV, deleteStudent, getVpnIds, addStudent, getStudent } from '../services/user-service';
 import { LoaderCircle } from "lucide-react";
@@ -165,9 +167,16 @@ export default function TeacherTable({
         setData(res);
         getCsv();
         setUpdateExisting(true);
-        //alert("Success updating table!");
+        setIsLoading(false);
+        await timeout(1000);
+        toast.success("Success updating table!");
       }
-      setIsLoading(false);
+      else {
+        setIsLoading(false);
+        await timeout(1000);
+        toast.error("Error updating table");
+      }
+      
     }
   }
 
@@ -193,6 +202,7 @@ export default function TeacherTable({
         const fileUrl = await exportCSV();
         if (fileUrl) setFileUrl(fileUrl);
       } catch (error) {
+        toast.error("Error creating export file")
         console.error(error);
       }
     };
@@ -206,6 +216,7 @@ export default function TeacherTable({
         const vpnIds = await getVpnIds();
         setVpnIds(vpnIds);
       } catch (error) {
+        toast.error("Error fetching VPN IDs")
         console.error(error);
       }
     };
@@ -254,7 +265,6 @@ export default function TeacherTable({
     return (
       <div className="flex justify-center items-center min-h-screen">
         <LoaderCircle className="animate-spin rounded-full h-32 w-32 text-primary-purple" />
-        {/* <h1 className='text-primary-purple'>Importing users, please wait...</h1> */}
       </div>
     );
   }
@@ -271,7 +281,6 @@ export default function TeacherTable({
             value={searchQuery[0] === '""' ? '' : searchQuery[0]}
             className='border-primary-purple border-2 focus:border-primary-purple focus:ring-2 focus:ring-primary-purple focus:outline-none rounded-md p-1 overflow-auto w-72 max-w-[18rem] mr-1'
             onChange={async (e) => {
-              console.log(e.target.value)
               setSearchQuery([e.target.value.length === 0 ? '""' : e.target.value, searchQuery[1], searchQuery[2]])
               if (e.target.value.length === 0) {
                 const res = await getAll('""', searchQuery[1], searchQuery[2])
@@ -351,6 +360,7 @@ export default function TeacherTable({
       </div>
       {/* table */}
       <div className='p-2 mt-4'>
+      {data.length > 0 ? (
         <table>
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -531,7 +541,10 @@ export default function TeacherTable({
                             const res = await getStudent(newEmail || row.original.email, newVpnId || row.original.vpnid);
                             updateStudent({ email: row.original.email, vpnid: row.original.vpnid },res[0]);
                             getCsv()
-                            alert("User updated successfully!");
+                            toast.success("User updated successfully!");
+                          }
+                          else {
+                            toast.error("Error updating user");
                           }
                           setUpdatedRows({ row: Number(row.id), updating: false })
                           setNewEmail("");
@@ -552,7 +565,11 @@ export default function TeacherTable({
                           if (response.status === 200) {
                             const res = await getAll(searchQuery[0], searchQuery[1], searchQuery[2]);
                             setData(res);
-                            alert("Success deleting student!");
+                            getCsv()
+                            toast.success("Success deleting student!");
+                          }
+                          else {
+                            toast.error("Error deleting student");
                           }
                         }
                         else {
@@ -569,9 +586,13 @@ export default function TeacherTable({
             })}
           </tbody>
         </table>
+        ) : (
+          <p className='text-3xl text-center mt-4'>No users matched the search query.</p>
+        )}
       </div>
       {/* table controls */}
       <div className='p-2 '>
+        {data.length > 0 && (
         <div className="flex items-center gap-2">
           <button
             className="border rounded p-1"
@@ -635,6 +656,7 @@ export default function TeacherTable({
             ))}
           </select>
         </div>
+        )}
       </div>
       {/* add student */}
       <div className='p-2 mt-4 mb-4'>
@@ -670,14 +692,22 @@ export default function TeacherTable({
               setAddStudentEmail("")
               setAddStudentVpn("")
               setSelectDisabled(true)
-              alert("Added student successfully!");
+              getCsv()
+              toast.success("Added student successfully!");
+            }
+            else {
+              setAddStudentEmail("")
+              setAddStudentVpn("")
+              setSelectDisabled(true)
+              toast.error("Error adding student");
             }
           }
           else {
-            alert("Student details cannot be empty!")
+            toast.warn("Student details cannot be empty!")
           }
         }}>Add</button>
       </div>
+      <ToastContainer limit={5} autoClose={5000} style={{ marginTop: '3%' }}/>
     </div>
   )
 }
